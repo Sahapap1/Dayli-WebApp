@@ -1,0 +1,36 @@
+import { createBrowserRouter, Navigate } from "react-router";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import PublicOnlyRoute from "./components/auth/PublicOnlyRoute";
+import Layout from "./components/layouts/Layout";
+import AddTransactionPage from "./pages/AddTransactionPage";
+import DashboardPage from "./pages/DashboardPage";
+import LoginPage from "./pages/LoginPage";
+import PlannerPage from "./pages/PlannerPage";
+import TransactionsPage from "./pages/TransactionsPage";
+
+export const router = createBrowserRouter([
+  {
+    Component: PublicOnlyRoute,
+    children: [{ path: "/login", Component: LoginPage }],
+  },
+  {
+    Component: ProtectedRoute,
+    children: [
+      {
+        path: "/",
+        Component: Layout,
+        children: [
+          { index: true, element: <Navigate to="/dashboard" replace /> },
+          { path: "dashboard", Component: DashboardPage },
+          { path: "add-transaction", Component: AddTransactionPage },
+          { path: "planner", Component: PlannerPage },
+          { path: "transactions", Component: TransactionsPage },
+        ],
+      },
+    ],
+  },
+  {
+    path: "*",
+    element: <Navigate to="/dashboard" replace />,
+  },
+]);
