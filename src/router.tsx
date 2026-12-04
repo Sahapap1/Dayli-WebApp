@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import PublicOnlyRoute from "./components/auth/PublicOnlyRoute";
 import Layout from "./components/layouts/Layout";
+import AccountsPage from "./pages/AccountsPage";
 import AddTransactionPage from "./pages/AddTransactionPage";
 import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/dashboard" replace /> },
           { path: "dashboard", Component: DashboardPage },
+          { path: "accounts", Component: AccountsPage },
           { path: "add-transaction", Component: AddTransactionPage },
           { path: "planner", Component: PlannerPage },
           { path: "transactions", Component: TransactionsPage },

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import {
   ArrowLeftRight,
   CalendarDays,
+  Landmark,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -30,6 +31,7 @@ export default function Sidebar() {
 
   const mainItems: NavItem[] = [
     { name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
+    { name: "Accounts", icon: Landmark, path: "/accounts" },
     { name: "Budget Planner", icon: CalendarDays, path: "/planner" },
     { name: "Add Transaction", icon: Pencil, path: "/add-transaction" },
   ];
@@ -112,9 +114,9 @@ export default function Sidebar() {
       {/* Sidebar */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-40 flex w-64 flex-col
+          fixed inset-y-0 left-0 z-40 flex w-64 flex-col h-screen shrink-0
           border-r border-neutral-800 bg-[#171717] p-5 text-white
-          transition-transform duration-300
+          transition-transform duration-300 lg:sticky lg:top-0
           lg:translate-x-0 
           ${open ? "translate-x-0" : "-translate-x-full"}
         `}
@@ -134,7 +136,7 @@ export default function Sidebar() {
         </div>
 
         {/* Main Navigation */}
-        <nav aria-label="Main navigation">
+        <nav aria-label="Main navigation"  className="min-h-0 flex-1 overflow-y-auto">
           <p className="mb-3 px-3 text-xs font-semibold text-neutral-500">
             MAIN MENU
           </p>

@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   Briefcase,
   Car,
   Film,
@@ -24,6 +25,10 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Bills: Receipt,
   Entertainment: Film,
   Health: HeartPulse,
+  "Internal Transfer": ArrowLeftRight,
+  "Investment Top-up": TrendingUp,
+  "Cash Withdrawal": ArrowLeftRight,
+  Transfer: ArrowLeftRight,
   Other: MoreHorizontal,
 };
 

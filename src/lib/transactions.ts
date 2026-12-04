@@ -2,6 +2,7 @@ import { supabase } from "./supabase";
 import type {
   CreateTransactionInput,
   TransactionRecord,
+  UpdateTransactionInput,
 } from "../types/transaction";
 
 export const TRANSACTION_CATEGORIES = {
@@ -15,6 +16,7 @@ export const TRANSACTION_CATEGORIES = {
     "Health",
     "Other",
   ],
+  transfer: ["Internal Transfer", "Investment Top-up", "Cash Withdrawal", "Other"],
 } as const;
 
 export function getTodayDateString(): string {
@@ -53,6 +55,14 @@ export function mapTransactionError(message: string, code?: string): string {
   ) {
     return "ยังไม่พบตาราง transactions ใน Supabase กรุณานำไฟล์ supabase/schema.sql ไปรันใน SQL Editor ก่อนใช้งาน";
   }
+  if (
+    code === "42703" ||
+    code === "PGRST204" ||
+    lower.includes("account_id") ||
+    lower.includes("to_account_id")
+  ) {
+    return "ยังไม่พบคอลัมน์ account_id / to_account_id ในตาราง transactions กรุณารันไฟล์ supabase/accounts_migration.sql ใน SQL Editor ก่อนใช้งาน";
+  }
   if (lower.includes("row-level security")) {
     return "ไม่มีสิทธิ์เข้าถึงข้อมูลนี้ กรุณาตรวจสอบ RLS Policy หรือเข้าสู่ระบบใหม่อีกครั้ง";
   }
@@ -88,6 +98,8 @@ export async function createTransaction(
       category: input.category,
       transaction_date: input.transaction_date,
       description: trimmedDescription || null,
+      account_id: input.account_id ?? null,
+      to_account_id: input.to_account_id ?? null,
     })
     .select("*")
     .single();
@@ -108,4 +120,34 @@ export async function deleteTransaction(id: string): Promise<void> {
   if (error) {
     throw new Error(mapTransactionError(error.message, error.code));
   }
+}
+
+export async function updateTransaction(
+  id: string,
+  input: UpdateTransactionInput,
+): Promise<TransactionRecord> {
+  const trimmedDescription = input.description?.trim();
+  const { data, error } = await supabase
+    .from("transactions")
+    .update({
+      type: input.type,
+      amount: input.amount,
+      category: input.category,
+      transaction_date: input.transaction_date,
+      description: trimmedDescription || null,
+      account_id: input.account_id ?? null,
+      to_account_id: input.to_account_id ?? null,
+    })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    throw new Error(mapTransactionError(error.message, error.code));
+  }
+
+  return {
+    ...data,
+    amount: Number(data.amount),
+  } as TransactionRecord;
 }

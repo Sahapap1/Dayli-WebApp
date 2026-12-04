@@ -1,4 +1,4 @@
-export type TransactionType = "income" | "expense";
+export type TransactionType = "income" | "expense" | "transfer";
 
 export interface TransactionRecord {
   id: string;
@@ -8,6 +8,8 @@ export interface TransactionRecord {
   category: string;
   transaction_date: string;
   description: string | null;
+  account_id: string | null;
+  to_account_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -18,4 +20,8 @@ export interface CreateTransactionInput {
   category: string;
   transaction_date: string;
   description?: string;
+  account_id?: string | null;
+  to_account_id?: string | null;
 }
+
+export type UpdateTransactionInput = CreateTransactionInput;

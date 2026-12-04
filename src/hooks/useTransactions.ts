@@ -1,6 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
-import { deleteTransaction, fetchTransactions } from "../lib/transactions";
-import type { TransactionRecord } from "../types/transaction";
+import {
+  deleteTransaction,
+  fetchTransactions,
+  updateTransaction,
+} from "../lib/transactions";
+import type {
+  TransactionRecord,
+  UpdateTransactionInput,
+} from "../types/transaction";
+
+function sortTransactions(list: TransactionRecord[]): TransactionRecord[] {
+  return [...list].sort((a, b) => {
+    const dateDiff = b.transaction_date.localeCompare(a.transaction_date);
+    if (dateDiff !== 0) return dateDiff;
+    return b.created_at.localeCompare(a.created_at);
+  });
+}
 
 export function useTransactions() {
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
@@ -59,11 +74,36 @@ export function useTransactions() {
     }
   }, []);
 
+  const update = useCallback(
+    async (
+      id: string,
+      input: UpdateTransactionInput,
+    ): Promise<TransactionRecord | null> => {
+      setErrorMessage(null);
+      try {
+        const updated = await updateTransaction(id, input);
+        setTransactions((prev) =>
+          sortTransactions(
+            prev.map((item) => (item.id === id ? updated : item)),
+          ),
+        );
+        return updated;
+      } catch (err) {
+        setErrorMessage(
+          err instanceof Error ? err.message : "ไม่สามารถแก้ไขรายการได้",
+        );
+        return null;
+      }
+    },
+    [],
+  );
+
   return {
     transactions,
     loading,
     errorMessage,
     reload,
     remove,
+    update,
   };
 }

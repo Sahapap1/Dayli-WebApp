@@ -3,15 +3,27 @@ import { Link } from "react-router";
 import {
   AlertCircle,
   ArrowDownCircle,
+  ArrowLeftRight,
   ArrowUpCircle,
+  Banknote,
+  Landmark,
   Loader2,
+  PieChart,
   Plus,
   RefreshCw,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
+import { useAccounts } from "../hooks/useAccounts";
 import { useTransactions } from "../hooks/useTransactions";
+import {
+  ACCOUNT_TYPE_META,
+  ACCOUNT_TYPE_ORDER,
+  computeAccountsWithBalances,
+} from "../lib/accounts";
 import { getCategoryColor, getCategoryIcon } from "../lib/categoryIcons";
 import { formatCurrency, formatTransactionDate } from "../lib/transactions";
+import type { AccountType } from "../types/account";
 
 function getMonthKey(date: Date): string {
   const year = date.getFullYear();
@@ -19,14 +31,49 @@ function getMonthKey(date: Date): string {
   return `${year}-${month}`;
 }
 
+const ACCOUNT_ICONS = {
+  cash: Banknote,
+  bank: Landmark,
+  stock: TrendingUp,
+  fund: PieChart,
+} as const;
+
 export default function DashboardPage() {
   const { transactions, loading, errorMessage, reload } = useTransactions();
+  const { accounts, reload: reloadAccounts } = useAccounts();
   const [referenceDate] = useState(() => new Date());
+
+  const accountsWithBalances = useMemo(
+    () => computeAccountsWithBalances(accounts, transactions),
+    [accounts, transactions],
+  );
+
+  const accountNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const acc of accounts) {
+      map.set(acc.id, acc.name);
+    }
+    return map;
+  }, [accounts]);
+
+  const accountGroupTotals = useMemo(() => {
+    const totals: Record<AccountType, number> = {
+      cash: 0,
+      bank: 0,
+      stock: 0,
+      fund: 0,
+    };
+    for (const acc of accountsWithBalances) {
+      totals[acc.account_type] += acc.current_balance;
+    }
+    return totals;
+  }, [accountsWithBalances]);
 
   const {
     totalIncome,
     totalExpense,
     totalBalance,
+    totalInitialBalance,
     currentMonthIncome,
     currentMonthExpense,
     currentMonthLabel,
@@ -78,7 +125,7 @@ export default function DashboardPage() {
         if (bucket) {
           bucket.income += tx.amount;
         }
-      } else {
+      } else if (tx.type === "expense") {
         expenseSum += tx.amount;
         if (txMonthKey === currentKey) {
           monthExpenseSum += tx.amount;
@@ -92,6 +139,11 @@ export default function DashboardPage() {
         );
       }
     }
+
+    const initialSum = accounts.reduce(
+      (sum, acc) => sum + acc.initial_balance,
+      0,
+    );
 
     const categories = Array.from(categoryTotals.entries())
       .map(([name, amount]) => ({
@@ -107,7 +159,8 @@ export default function DashboardPage() {
     return {
       totalIncome: incomeSum,
       totalExpense: expenseSum,
-      totalBalance: incomeSum - expenseSum,
+      totalInitialBalance: initialSum,
+      totalBalance: initialSum + incomeSum - expenseSum,
       currentMonthIncome: monthIncomeSum,
       currentMonthExpense: monthExpenseSum,
       currentMonthLabel: currentLabel,
@@ -115,7 +168,7 @@ export default function DashboardPage() {
       expenseCategories: categories,
       recentTransactions: transactions.slice(0, 5),
     };
-  }, [transactions, referenceDate]);
+  }, [transactions, accounts, referenceDate]);
 
   const maxChartValue = Math.max(
     ...monthlyData.map((item) => Math.max(item.income, item.expense)),
@@ -126,7 +179,10 @@ export default function DashboardPage() {
     {
       title: "Total Balance",
       amount: formatCurrency(totalBalance),
-      subtitle: `${transactions.length} recorded transactions`,
+      subtitle:
+        accounts.length > 0
+          ? `รวมเงินตั้งต้น ${formatCurrency(totalInitialBalance)}`
+          : `${transactions.length} recorded transactions`,
       icon: Wallet,
       color: "blue" as const,
     },
@@ -185,7 +241,7 @@ export default function DashboardPage() {
           </div>
           <button
             type="button"
-            onClick={() => void reload()}
+            onClick={() => void Promise.all([reload(), reloadAccounts()])}
             className="flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
           >
             <RefreshCw size={14} />
@@ -238,6 +294,73 @@ export default function DashboardPage() {
             })}
           </section>
 
+          {/* Accounts & Assets Strip */}
+          <section className="rounded-2xl border border-neutral-800 bg-[#171717] p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-semibold">กระเป๋าเงิน & สินทรัพย์ที่มีอยู่</h2>
+                <p className="mt-0.5 text-xs text-neutral-500">
+                  แยกตามเงินสด บัญชีธนาคาร หุ้น และกองทุน
+                </p>
+              </div>
+              <Link
+                to="/accounts"
+                className="text-sm font-medium text-blue-400 transition hover:text-blue-300"
+              >
+                {accounts.length === 0 ? "ตั้งค่ายอดเริ่มต้น" : "จัดการบัญชีทั้งหมด"}
+              </Link>
+            </div>
+
+            {accounts.length === 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-neutral-700 bg-neutral-900/50 px-4 py-3 text-sm text-neutral-400">
+                <span>
+                  ยังไม่ได้กำหนดเงินสด บัญชีธนาคาร หุ้น หรือกองทุนเริ่มต้น
+                </span>
+                <Link
+                  to="/accounts"
+                  className="rounded-lg bg-blue-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-600"
+                >
+                  ตั้งค่าเงินเริ่มต้น
+                </Link>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {ACCOUNT_TYPE_ORDER.map((typeKey) => {
+                  const meta = ACCOUNT_TYPE_META[typeKey];
+                  const Icon = ACCOUNT_ICONS[typeKey];
+                  const count = accountsWithBalances.filter(
+                    (a) => a.account_type === typeKey,
+                  ).length;
+
+                  return (
+                    <Link
+                      key={typeKey}
+                      to="/accounts"
+                      className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/70 p-3.5 transition hover:border-neutral-700"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={`rounded-lg p-2 ${meta.badgeClass}`}>
+                          <Icon size={17} />
+                        </div>
+                        <div>
+                          <p className="text-xs text-neutral-400">
+                            {meta.label}
+                          </p>
+                          <p className="text-sm font-bold text-white">
+                            {formatCurrency(accountGroupTotals[typeKey])}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-xs text-neutral-500">
+                        {count} บัญชี
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
           {/* Charts */}
           <section className="grid gap-6 xl:grid-cols-3">
             {/* Monthly Overview */}
@@ -266,11 +389,17 @@ export default function DashboardPage() {
                 {monthlyData.map((item) => {
                   const incomeHeight =
                     maxChartValue > 0
-                      ? Math.max((item.income / maxChartValue) * 100, item.income > 0 ? 4 : 0)
+                      ? Math.max(
+                          (item.income / maxChartValue) * 100,
+                          item.income > 0 ? 4 : 0,
+                        )
                       : 0;
                   const expenseHeight =
                     maxChartValue > 0
-                      ? Math.max((item.expense / maxChartValue) * 100, item.expense > 0 ? 4 : 0)
+                      ? Math.max(
+                          (item.expense / maxChartValue) * 100,
+                          item.expense > 0 ? 4 : 0,
+                        )
                       : 0;
 
                   return (
@@ -397,9 +526,28 @@ export default function DashboardPage() {
             ) : (
               <div className="divide-y divide-neutral-800">
                 {recentTransactions.map((item) => {
-                  const Icon = getCategoryIcon(item.category);
                   const isIncome = item.type === "income";
-                  const title = item.description?.trim() || item.category;
+                  const isTransfer = item.type === "transfer";
+                  const Icon = isTransfer
+                    ? ArrowLeftRight
+                    : getCategoryIcon(item.category);
+                  const fromName = item.account_id
+                    ? accountNameMap.get(item.account_id)
+                    : undefined;
+                  const toName = item.to_account_id
+                    ? accountNameMap.get(item.to_account_id)
+                    : undefined;
+
+                  const title = isTransfer
+                    ? item.description?.trim() ||
+                      `${fromName ?? "บัญชีต้นทาง"} → ${toName ?? "บัญชีปลายทาง"}`
+                    : item.description?.trim() || item.category;
+
+                  const accountLabel = isTransfer
+                    ? `${fromName ?? "?"} → ${toName ?? "?"}`
+                    : fromName
+                      ? `${isIncome ? "เข้า" : "จาก"}: ${fromName}`
+                      : null;
 
                   return (
                     <div
@@ -407,17 +555,34 @@ export default function DashboardPage() {
                       className="flex items-center justify-between gap-3 p-4 transition hover:bg-neutral-800/40 sm:px-5"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="rounded-xl bg-neutral-800 p-3">
-                          <Icon size={20} className="text-neutral-300" />
+                        <div
+                          className={`rounded-xl p-3 ${
+                            isTransfer
+                              ? "bg-blue-500/15 text-blue-400"
+                              : "bg-neutral-800 text-neutral-300"
+                          }`}
+                        >
+                          <Icon size={20} />
                         </div>
 
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">
                             {title}
                           </p>
-                          <p className="mt-1 text-xs text-neutral-500">
-                            {item.category} ·{" "}
-                            {formatTransactionDate(item.transaction_date)}
+                          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
+                            <span>{item.category}</span>
+                            {accountLabel && (
+                              <>
+                                <span>·</span>
+                                <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[11px] text-neutral-300">
+                                  {accountLabel}
+                                </span>
+                              </>
+                            )}
+                            <span>·</span>
+                            <span>
+                              {formatTransactionDate(item.transaction_date)}
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -425,14 +590,22 @@ export default function DashboardPage() {
                       <div className="shrink-0 text-right">
                         <p
                           className={`text-sm font-semibold ${
-                            isIncome ? "text-emerald-400" : "text-red-400"
+                            isTransfer
+                              ? "text-blue-400"
+                              : isIncome
+                                ? "text-emerald-400"
+                                : "text-red-400"
                           }`}
                         >
-                          {isIncome ? "+" : "-"}
+                          {isTransfer ? "⇄ " : isIncome ? "+" : "-"}
                           {formatCurrency(item.amount)}
                         </p>
                         <p className="mt-1 text-xs text-neutral-500">
-                          {isIncome ? "Income" : "Expense"}
+                          {isTransfer
+                            ? "Transfer"
+                            : isIncome
+                              ? "Income"
+                              : "Expense"}
                         </p>
                       </div>
                     </div>
