@@ -1,1 +1,55 @@
 @import "tailwindcss";
+
+@theme {
+  --color-surface: #ffffff;
+  --color-overlay: rgb(15 23 42 / 0.4);
+  --color-primary-hover: oklch(54.6% 0.245 262.881);
+}
+
+/*
+ * Dark mode swaps the palette variables, so components use the same classes in
+ * both themes: slate-50 is the page background, surface is cards and inputs,
+ * slate-900 is the strongest text.
+ */
+@layer theme {
+  :root.dark {
+    --color-surface: #171717;
+    --color-overlay: rgb(0 0 0 / 0.7);
+
+    --color-slate-50: #0a0a0a;
+    --color-slate-100: #262626;
+    --color-slate-200: #2e2e2e;
+    --color-slate-300: #404040;
+    --color-slate-400: #737373;
+    --color-slate-500: #a1a1a1;
+    --color-slate-600: #d4d4d4;
+    --color-slate-700: #e5e5e5;
+    --color-slate-900: #ffffff;
+
+    --color-red-600: #ff6467;
+    --color-red-700: #ffa2a2;
+    --color-red-800: #ffc9c9;
+    --color-emerald-700: #00d492;
+    --color-emerald-800: #a4f4cf;
+    --color-blue-600: #51a2ff;
+    --color-blue-700: #8ec5ff;
+    --color-blue-800: #bedbff;
+    --color-purple-700: #c27aff;
+    --color-amber-700: #ffb900;
+    --color-yellow-700: #fdc700;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900;
+  }
+}

@@ -97,38 +97,38 @@ function PeriodSummaryCard({
       onClick={onClick}
       className={`w-full rounded-2xl border p-5 text-left transition ${
         active
-          ? "border-blue-500 bg-[#171717] ring-1 ring-blue-500/40"
-          : "border-neutral-800 bg-[#171717] hover:border-neutral-700"
+          ? "border-blue-500 bg-surface ring-1 ring-blue-500/40"
+          : "border-slate-200 bg-surface hover:border-slate-300"
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-white">{stats.label}</span>
+        <span className="text-sm font-semibold text-slate-900">{stats.label}</span>
         {stats.planned === 0 && stats.spent === 0 ? (
-          <span className="rounded-full bg-neutral-800 px-2.5 py-0.5 text-xs text-neutral-400">
+          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-500">
             ยังไม่ตั้งงบ
           </span>
         ) : isOver ? (
-          <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-semibold text-red-400">
+          <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-semibold text-red-600">
             เกินงบ
           </span>
         ) : (
-          <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
+          <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
             อยู่ในงบ
           </span>
         )}
       </div>
 
       <div className="mt-4">
-        <p className="text-xs text-neutral-400">
+        <p className="text-xs text-slate-500">
           {isOver ? "ใช้เงินเกินงบไป" : "งบที่เหลืออยู่"}
         </p>
         <p
           className={`mt-1 text-2xl font-bold tracking-tight ${
             stats.planned === 0 && stats.spent === 0
-              ? "text-neutral-300"
+              ? "text-slate-600"
               : isOver
-                ? "text-red-400"
-                : "text-emerald-400"
+                ? "text-red-600"
+                : "text-emerald-700"
           }`}
         >
           {isOver ? "-" : ""}
@@ -137,7 +137,7 @@ function PeriodSummaryCard({
       </div>
 
       {/* Progress bar */}
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-neutral-800">
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
         <div
           className={`h-full transition-all ${
             isOver ? "bg-red-500" : "bg-emerald-500"
@@ -146,13 +146,13 @@ function PeriodSummaryCard({
         />
       </div>
 
-      <div className="mt-3 flex items-center justify-between text-xs text-neutral-400">
+      <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
         <span>ตั้งไว้ {formatCurrency(stats.planned)}</span>
         <span>ใช้ไป {formatCurrency(stats.spent)}</span>
       </div>
 
       {extraNote && (
-        <p className="mt-2 text-xs text-neutral-500">{extraNote}</p>
+        <p className="mt-2 text-xs text-slate-500">{extraNote}</p>
       )}
     </button>
   );
@@ -395,15 +395,15 @@ export default function PlannerPage() {
   }, [isCurrentMonth, fullMonthStats, initialDate, daysInMonth]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 text-white">
+    <div className="mx-auto max-w-7xl space-y-6 text-slate-900">
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
-          <p className="mb-2 text-sm text-neutral-500">
+          <p className="mb-2 text-sm text-slate-500">
             Planning / Budget Calendar
           </p>
           <h1 className="text-2xl font-bold">ปฏิทินวางแผนงบประมาณ</h1>
-          <p className="mt-1 text-sm text-neutral-400">
+          <p className="mt-1 text-sm text-slate-500">
             ตั้งงบรายวันตามหมวดหมู่และติดตามผลรวมช่วงวันที่ 1–15 และ 16–{daysInMonth}
           </p>
         </div>
@@ -418,7 +418,7 @@ export default function PlannerPage() {
               setDayBudgetDraft("");
               setActionNotice(null);
             }}
-            className="rounded-xl border border-neutral-800 bg-[#171717] px-4 py-2.5 text-sm text-white outline-none focus:border-blue-500"
+            className="rounded-xl border border-slate-200 bg-surface px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500"
           >
             {TRANSACTION_CATEGORIES.expense.map((cat) => (
               <option key={cat} value={cat}>
@@ -427,12 +427,12 @@ export default function PlannerPage() {
             ))}
           </select>
 
-          <div className="flex items-center gap-1 rounded-xl border border-neutral-800 bg-[#171717] p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-surface p-1">
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
               aria-label="เดือนก่อนหน้า"
-              className="rounded-lg p-2 text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
+              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
             >
               <ChevronLeft size={18} />
             </button>
@@ -445,7 +445,7 @@ export default function PlannerPage() {
               type="button"
               onClick={() => shiftMonth(1)}
               aria-label="เดือนถัดไป"
-              className="rounded-lg p-2 text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
+              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
             >
               <ChevronRight size={18} />
             </button>
@@ -455,7 +455,7 @@ export default function PlannerPage() {
             <button
               type="button"
               onClick={goToCurrentMonth}
-              className="rounded-xl border border-neutral-700 px-3.5 py-2.5 text-xs font-semibold text-neutral-300 transition hover:bg-neutral-800 hover:text-white"
+              className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
             >
               กลับมาเดือนนี้
             </button>
@@ -467,16 +467,16 @@ export default function PlannerPage() {
       {(txError || budgetError) && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" />
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-600" />
             <span>{txError ?? budgetError}</span>
           </div>
           <button
             type="button"
             onClick={() => void handleRetry()}
-            className="flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
+            className="flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-500/20"
           >
             <RefreshCw size={14} />
             <span>ลองใหม่</span>
@@ -487,15 +487,15 @@ export default function PlannerPage() {
       {actionNotice && (
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
+          className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700"
         >
-          <CheckCircle2 size={18} className="shrink-0 text-emerald-400" />
+          <CheckCircle2 size={18} className="shrink-0 text-emerald-700" />
           <span>{actionNotice}</span>
         </div>
       )}
 
       {/* Bulk Daily Plan Setup */}
-      <section className="rounded-2xl border border-neutral-800 bg-[#171717] p-5">
+      <section className="rounded-2xl border border-slate-200 bg-surface p-5">
         <form
           onSubmit={(e) => void handleApplyAll(e)}
           className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
@@ -503,12 +503,12 @@ export default function PlannerPage() {
           <div className="flex-1 space-y-2">
             <label
               htmlFor="daily-budget-input"
-              className="flex items-center gap-2 text-sm font-medium text-neutral-300"
+              className="flex items-center gap-2 text-sm font-medium text-slate-600"
             >
-              <Sparkles size={16} className="text-blue-400" />
+              <Sparkles size={16} className="text-blue-600" />
               <span>
                 ตั้งงบรายวันสำหรับ{" "}
-                <strong className="text-white">
+                <strong className="text-slate-900">
                   {CATEGORY_THAI_LABELS[category] ?? category}
                 </strong>
               </span>
@@ -516,7 +516,7 @@ export default function PlannerPage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative w-44">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-neutral-500">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-500">
                   ฿
                 </span>
                 <input
@@ -527,7 +527,7 @@ export default function PlannerPage() {
                   required
                   value={dailyInput}
                   onChange={(e) => setDailyInput(e.target.value)}
-                  className="w-full rounded-xl border border-neutral-700 bg-neutral-900 py-2.5 pl-8 pr-3 text-sm font-semibold text-white outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-slate-300 bg-surface py-2.5 pl-8 pr-3 text-sm font-semibold text-slate-900 outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -539,8 +539,8 @@ export default function PlannerPage() {
                     onClick={() => setDailyInput(String(preset))}
                     className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                       dailyInput === String(preset)
-                        ? "border-blue-500 bg-blue-500/15 text-blue-300"
-                        : "border-neutral-700 text-neutral-400 hover:bg-neutral-800 hover:text-white"
+                        ? "border-blue-500 bg-blue-500/15 text-blue-700"
+                        : "border-slate-300 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                     }`}
                   >
                     ฿{preset}
@@ -554,7 +554,7 @@ export default function PlannerPage() {
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:opacity-60"
+              className="flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -568,7 +568,7 @@ export default function PlannerPage() {
               type="button"
               disabled={saving}
               onClick={() => void handleClearMonth()}
-              className="flex items-center gap-1.5 rounded-xl border border-neutral-700 px-4 py-2.5 text-sm text-neutral-300 transition hover:bg-neutral-800 disabled:opacity-60"
+              className="flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-600 transition hover:bg-slate-100 disabled:opacity-60"
             >
               <Trash2 size={15} />
               <span>ล้างแผนเดือนนี้</span>
@@ -605,16 +605,16 @@ export default function PlannerPage() {
 
       {/* Calendar + Selected Day Detail */}
       {isLoading ? (
-        <div className="flex min-h-64 items-center justify-center rounded-2xl border border-neutral-800 bg-[#171717]">
-          <div className="flex items-center gap-3 text-sm text-neutral-400">
-            <Loader2 size={20} className="animate-spin text-blue-500" />
+        <div className="flex min-h-64 items-center justify-center rounded-2xl border border-slate-200 bg-surface">
+          <div className="flex items-center gap-3 text-sm text-slate-500">
+            <Loader2 size={20} className="animate-spin text-blue-600" />
             <span>กำลังโหลดปฏิทินและรายการใช้จ่าย...</span>
           </div>
         </div>
       ) : (
         <section className="grid gap-6 xl:grid-cols-3">
           {/* Calendar Grid */}
-          <div className="rounded-2xl border border-neutral-800 bg-[#171717] p-4 sm:p-5 xl:col-span-2">
+          <div className="rounded-2xl border border-slate-200 bg-surface p-4 sm:p-5 xl:col-span-2">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {(
@@ -631,7 +631,7 @@ export default function PlannerPage() {
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       periodFocus === tab.id
                         ? "bg-blue-500 text-white"
-                        : "bg-neutral-900 text-neutral-400 hover:text-white"
+                        : "bg-slate-50 text-slate-500 hover:text-slate-900"
                     }`}
                   >
                     {tab.label}
@@ -639,7 +639,7 @@ export default function PlannerPage() {
                 ))}
               </div>
 
-              <div className="flex items-center gap-3 text-xs text-neutral-400">
+              <div className="flex items-center gap-3 text-xs text-slate-500">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-emerald-400" />
                   ไม่เกินงบ
@@ -653,7 +653,7 @@ export default function PlannerPage() {
 
             {/* Desktop/Tablet 7-column Calendar */}
             <div className="hidden sm:block">
-              <div className="mb-2 grid grid-cols-7 gap-2 text-center text-xs font-semibold text-neutral-500">
+              <div className="mb-2 grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-500">
                 {WEEKDAY_LABELS.map((dayName) => (
                   <div key={dayName} className="py-1">
                     {dayName}
@@ -665,7 +665,7 @@ export default function PlannerPage() {
                 {Array.from({ length: firstWeekday }).map((_, idx) => (
                   <div
                     key={`empty-${idx}`}
-                    className="min-h-24 rounded-xl border border-transparent bg-neutral-950/30"
+                    className="min-h-24 rounded-xl border border-transparent bg-slate-50"
                   />
                 ))}
 
@@ -697,7 +697,7 @@ export default function PlannerPage() {
                             ? "border-red-500/40 bg-red-500/5 hover:border-red-500/60"
                             : hasActivity && item.hasPlan
                               ? "border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50"
-                              : "border-neutral-800 bg-neutral-900/60 hover:border-neutral-700"
+                              : "border-slate-200 bg-slate-50 hover:border-slate-300"
                       } ${dimmed ? "opacity-35" : "opacity-100"}`}
                     >
                       <div className="flex w-full items-center justify-between gap-1">
@@ -705,35 +705,35 @@ export default function PlannerPage() {
                           className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
                             isToday
                               ? "bg-blue-500 text-white"
-                              : "text-neutral-200"
+                              : "text-slate-700"
                           }`}
                         >
                           {item.day}
                         </span>
 
                         {item.day === 1 || item.day === 16 ? (
-                          <span className="rounded bg-neutral-800 px-1 py-0.5 text-[10px] text-neutral-400">
+                          <span className="rounded bg-slate-100 px-1 py-0.5 text-[10px] text-slate-500">
                             {item.day === 1 ? "1-15" : `16-${daysInMonth}`}
                           </span>
                         ) : null}
                       </div>
 
                       <div className="mt-2 space-y-0.5 text-[11px] leading-tight">
-                        <p className="truncate text-neutral-400">
+                        <p className="truncate text-slate-500">
                           แผน:{" "}
-                          <span className="text-neutral-200">
+                          <span className="text-slate-700">
                             {item.hasPlan ? `฿${item.planned}` : "-"}
                           </span>
                         </p>
-                        <p className="truncate text-neutral-400">
+                        <p className="truncate text-slate-500">
                           ใช้:{" "}
                           <span
                             className={
                               isOver
-                                ? "font-semibold text-red-400"
+                                ? "font-semibold text-red-600"
                                 : hasActivity
-                                  ? "font-semibold text-white"
-                                  : "text-neutral-500"
+                                  ? "font-semibold text-slate-900"
+                                  : "text-slate-500"
                             }
                           >
                             ฿{item.spent}
@@ -742,7 +742,7 @@ export default function PlannerPage() {
                         {(item.hasPlan || item.spent > 0) && (
                           <p
                             className={`truncate font-semibold ${
-                              isOver ? "text-red-400" : "text-emerald-400"
+                              isOver ? "text-red-600" : "text-emerald-700"
                             }`}
                           >
                             {isOver
@@ -787,7 +787,7 @@ export default function PlannerPage() {
                           ? "border-blue-500 bg-blue-500/10"
                           : isOver
                             ? "border-red-500/40 bg-red-500/5"
-                            : "border-neutral-800 bg-neutral-900/60"
+                            : "border-slate-200 bg-slate-50"
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -800,14 +800,14 @@ export default function PlannerPage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-1.5 text-xs text-neutral-400">
+                      <p className="mt-1.5 text-xs text-slate-500">
                         แผน {item.hasPlan ? `฿${item.planned}` : "-"} · ใช้ ฿
                         {item.spent}
                       </p>
                       {(item.hasPlan || item.spent > 0) && (
                         <p
                           className={`mt-1 text-xs font-semibold ${
-                            isOver ? "text-red-400" : "text-emerald-400"
+                            isOver ? "text-red-600" : "text-emerald-700"
                           }`}
                         >
                           {isOver
@@ -823,11 +823,11 @@ export default function PlannerPage() {
 
           {/* Selected Day Inspector */}
           {selectedDayData && (
-            <aside className="flex flex-col justify-between rounded-2xl border border-neutral-800 bg-[#171717] p-5">
+            <aside className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-surface p-5">
               <div className="space-y-5">
-                <div className="flex items-start justify-between gap-2 border-b border-neutral-800 pb-4">
+                <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-4">
                   <div>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-slate-500">
                       {selectedDayData.period === "first"
                         ? "ช่วงที่ 1 (วันที่ 1–15)"
                         : `ช่วงที่ 2 (วันที่ 16–${daysInMonth})`}
@@ -839,7 +839,7 @@ export default function PlannerPage() {
 
                   <Link
                     to={`/add-transaction?date=${selectedDayData.dateStr}&category=${encodeURIComponent(category)}&type=expense`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-600"
+                    className="inline-flex items-center gap-1 rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primary-hover"
                   >
                     <Plus size={14} />
                     <span>เพิ่มรายจ่าย</span>
@@ -848,22 +848,22 @@ export default function PlannerPage() {
 
                 {/* Day Numbers */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-neutral-900 p-3">
-                    <p className="text-xs text-neutral-400">งบวันนี้</p>
+                  <div className="rounded-xl bg-slate-50 p-3">
+                    <p className="text-xs text-slate-500">งบวันนี้</p>
                     <p className="mt-1 text-base font-bold">
                       {selectedDayData.hasPlan
                         ? formatCurrency(selectedDayData.planned)
                         : "ยังไม่ตั้ง"}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-neutral-900 p-3">
-                    <p className="text-xs text-neutral-400">ใช้จริงวันนี้</p>
+                  <div className="rounded-xl bg-slate-50 p-3">
+                    <p className="text-xs text-slate-500">ใช้จริงวันนี้</p>
                     <p
                       className={`mt-1 text-base font-bold ${
                         selectedDayData.spent > selectedDayData.planned &&
                         (selectedDayData.hasPlan || selectedDayData.spent > 0)
-                          ? "text-red-400"
-                          : "text-white"
+                          ? "text-red-600"
+                          : "text-slate-900"
                       }`}
                     >
                       {formatCurrency(selectedDayData.spent)}
@@ -871,15 +871,15 @@ export default function PlannerPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-3.5">
-                  <p className="text-xs text-neutral-400">สรุปเฉพาะวันนี้</p>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <p className="text-xs text-slate-500">สรุปเฉพาะวันนี้</p>
                   {selectedDayData.remaining < 0 ? (
-                    <p className="mt-1 text-sm font-semibold text-red-400">
+                    <p className="mt-1 text-sm font-semibold text-red-600">
                       ใช้เกินงบไป{" "}
                       {formatCurrency(Math.abs(selectedDayData.remaining))}
                     </p>
                   ) : (
-                    <p className="mt-1 text-sm font-semibold text-emerald-400">
+                    <p className="mt-1 text-sm font-semibold text-emerald-700">
                       เหลืออีก {formatCurrency(selectedDayData.remaining)}
                     </p>
                   )}
@@ -888,11 +888,11 @@ export default function PlannerPage() {
                 {/* Edit Specific Day Budget */}
                 <form
                   onSubmit={(e) => void handleSaveSingleDay(e)}
-                  className="space-y-2.5 border-t border-neutral-800 pt-4"
+                  className="space-y-2.5 border-t border-slate-200 pt-4"
                 >
                   <label
                     htmlFor="single-day-budget"
-                    className="block text-xs font-medium text-neutral-300"
+                    className="block text-xs font-medium text-slate-600"
                   >
                     ปรับงบเฉพาะวันที่ {selectedDayData.day}
                   </label>
@@ -906,12 +906,12 @@ export default function PlannerPage() {
                       value={dayBudgetDraft}
                       onChange={(e) => setDayBudgetDraft(e.target.value)}
                       placeholder="เช่น 150"
-                      className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+                      className="w-full rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
                     />
                     <button
                       type="submit"
                       disabled={saving}
-                      className="shrink-0 rounded-xl bg-neutral-800 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-60"
+                      className="shrink-0 rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-slate-200 disabled:opacity-60"
                     >
                       บันทึก
                     </button>
@@ -919,13 +919,13 @@ export default function PlannerPage() {
                 </form>
 
                 {/* Day Transactions List */}
-                <div className="border-t border-neutral-800 pt-4">
-                  <h3 className="mb-3 text-xs font-semibold text-neutral-400">
+                <div className="border-t border-slate-200 pt-4">
+                  <h3 className="mb-3 text-xs font-semibold text-slate-500">
                     รายการ {category} ในวันนี้ ({selectedDayTransactions.length})
                   </h3>
 
                   {selectedDayTransactions.length === 0 ? (
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-slate-500">
                       ยังไม่มีรายจ่ายหมวดหมู่นี้ในวันที่เลือก
                     </p>
                   ) : (
@@ -933,12 +933,12 @@ export default function PlannerPage() {
                       {selectedDayTransactions.map((tx) => (
                         <div
                           key={tx.id}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-neutral-900 px-3 py-2 text-xs"
+                          className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs"
                         >
-                          <span className="truncate text-neutral-200">
+                          <span className="truncate text-slate-700">
                             {tx.description?.trim() || tx.category}
                           </span>
-                          <span className="shrink-0 font-semibold text-red-400">
+                          <span className="shrink-0 font-semibold text-red-600">
                             -{formatCurrency(tx.amount)}
                           </span>
                         </div>

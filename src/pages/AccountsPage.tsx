@@ -331,15 +331,15 @@ export default function AccountsPage() {
   const combinedError = accError ?? txError;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 text-white">
+    <div className="mx-auto max-w-7xl space-y-6 text-slate-900">
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="mb-2 text-sm text-neutral-500">
+          <p className="mb-2 text-sm text-slate-500">
             Assets / Accounts & Initial Balance
           </p>
           <h1 className="text-2xl font-bold">กระเป๋าเงิน & สินทรัพย์เริ่มต้น</h1>
-          <p className="mt-1 text-sm text-neutral-400">
+          <p className="mt-1 text-sm text-slate-500">
             กำหนดเงินสด บัญชีธนาคาร หุ้น และกองทุนที่มีอยู่ พร้อมติดตามยอดคงเหลือและการโอนเงิน
           </p>
         </div>
@@ -348,7 +348,7 @@ export default function AccountsPage() {
           <button
             type="button"
             onClick={openInitWizard}
-            className="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-2.5 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/20"
+            className="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-500/20"
           >
             <Sparkles size={16} />
             <span>ตั้งค่าเงินเริ่มต้น</span>
@@ -357,7 +357,7 @@ export default function AccountsPage() {
           <button
             type="button"
             onClick={() => openAddAccount("bank")}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600"
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
           >
             <Plus size={16} />
             <span>เพิ่มบัญชี / สินทรัพย์</span>
@@ -369,9 +369,9 @@ export default function AccountsPage() {
       {successMessage && (
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3.5 text-sm text-emerald-300"
+          className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3.5 text-sm text-emerald-700"
         >
-          <CheckCircle2 size={18} className="shrink-0 text-emerald-400" />
+          <CheckCircle2 size={18} className="shrink-0 text-emerald-700" />
           <span>{successMessage}</span>
         </div>
       )}
@@ -379,16 +379,16 @@ export default function AccountsPage() {
       {combinedError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-300"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-700"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" />
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-600" />
             <span>{combinedError}</span>
           </div>
           <button
             type="button"
             onClick={() => void handleRetry()}
-            className="flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
+            className="flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-500/20"
           >
             <RefreshCw size={14} />
             <span>ลองใหม่</span>
@@ -398,12 +398,12 @@ export default function AccountsPage() {
 
       {/* Net Worth & Breakdown Summary */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <div className="rounded-2xl border border-blue-500/30 bg-[#171717] p-5 sm:col-span-2 xl:col-span-1">
-          <p className="text-xs font-medium text-blue-300">สินทรัพย์รวมปัจจุบัน</p>
-          <h2 className="mt-3 text-2xl font-bold tracking-tight text-white">
+        <div className="rounded-2xl border border-blue-500/30 bg-surface p-5 sm:col-span-2 xl:col-span-1">
+          <p className="text-xs font-medium text-blue-700">สินทรัพย์รวมปัจจุบัน</p>
+          <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
             {formatCurrency(totalsByType.totalBalance)}
           </h2>
-          <p className="mt-2 text-xs text-neutral-400">
+          <p className="mt-2 text-xs text-slate-500">
             เงินตั้งต้น {formatCurrency(totalsByType.totalInitial)}
           </p>
         </div>
@@ -416,10 +416,10 @@ export default function AccountsPage() {
           return (
             <div
               key={typeKey}
-              className="rounded-2xl border border-neutral-800 bg-[#171717] p-5"
+              className="rounded-2xl border border-slate-200 bg-surface p-5"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm text-neutral-400">{meta.label}</p>
+                <p className="text-sm text-slate-500">{meta.label}</p>
                 <div className={`rounded-xl p-2.5 ${meta.badgeClass}`}>
                   <Icon size={18} />
                 </div>
@@ -427,7 +427,7 @@ export default function AccountsPage() {
               <h3 className="mt-4 text-xl font-bold">
                 {formatCurrency(stat.balance)}
               </h3>
-              <p className="mt-1.5 text-xs text-neutral-500">
+              <p className="mt-1.5 text-xs text-slate-500">
                 {stat.count} บัญชี
               </p>
             </div>
@@ -437,26 +437,26 @@ export default function AccountsPage() {
 
       {/* Main Content */}
       {isLoading ? (
-        <div className="flex min-h-56 items-center justify-center rounded-2xl border border-neutral-800 bg-[#171717]">
-          <div className="flex items-center gap-3 text-sm text-neutral-400">
-            <Loader2 size={20} className="animate-spin text-blue-500" />
+        <div className="flex min-h-56 items-center justify-center rounded-2xl border border-slate-200 bg-surface">
+          <div className="flex items-center gap-3 text-sm text-slate-500">
+            <Loader2 size={20} className="animate-spin text-blue-600" />
             <span>กำลังโหลดบัญชีและคำนวณยอดคงเหลือ...</span>
           </div>
         </div>
       ) : accountsWithBalances.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-neutral-700 bg-[#171717] p-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
+        <section className="rounded-2xl border border-dashed border-slate-300 bg-surface p-8 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/15 text-blue-600">
             <Sparkles size={24} />
           </div>
           <h2 className="text-lg font-bold">ยังไม่ได้กำหนดเงินที่มีอยู่เริ่มต้น</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-neutral-400">
+          <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500">
             เริ่มต้นกำหนดว่าคุณมีเงินสด บัญชีธนาคารไหนบ้าง และเงินลงทุนในหุ้นหรือกองทุนอยู่เท่าไหร่ เพื่อติดตามรายรับเข้าและโอนย้ายเงินได้ครบทุกบัญชี
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={openInitWizard}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
             >
               <Sparkles size={16} />
               <span>ตั้งค่าเงินที่มีอยู่ทั้งหมดตอนนี้</span>
@@ -464,7 +464,7 @@ export default function AccountsPage() {
             <button
               type="button"
               onClick={() => openAddAccount("bank")}
-              className="inline-flex items-center gap-2 rounded-xl border border-neutral-700 px-5 py-2.5 text-sm font-medium text-neutral-300 transition hover:bg-neutral-800"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
             >
               <Plus size={16} />
               <span>เพิ่มทีละบัญชี</span>
@@ -493,7 +493,7 @@ export default function AccountsPage() {
                       <h2 className="text-base font-semibold">
                         {meta.label} ({list.length})
                       </h2>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-slate-500">
                         {meta.description}
                       </p>
                     </div>
@@ -502,7 +502,7 @@ export default function AccountsPage() {
                   <button
                     type="button"
                     onClick={() => openAddAccount(typeKey)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-[#171717] px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-700 hover:text-white"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-surface px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900"
                   >
                     <Plus size={14} />
                     <span>เพิ่ม{meta.label}</span>
@@ -516,16 +516,16 @@ export default function AccountsPage() {
                     return (
                       <div
                         key={acc.id}
-                        className="flex flex-col justify-between rounded-2xl border border-neutral-800 bg-[#171717] p-5"
+                        className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-surface p-5"
                       >
                         <div>
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <h3 className="truncate text-base font-bold text-white">
+                              <h3 className="truncate text-base font-bold text-slate-900">
                                 {acc.name}
                               </h3>
                               {acc.institution && (
-                                <p className="mt-0.5 truncate text-xs text-blue-400">
+                                <p className="mt-0.5 truncate text-xs text-blue-600">
                                   {acc.institution}
                                 </p>
                               )}
@@ -537,7 +537,7 @@ export default function AccountsPage() {
                                 disabled={isDeleting}
                                 onClick={() => openEditAccount(acc)}
                                 aria-label={`Edit ${acc.name}`}
-                                className="rounded-lg p-1.5 text-neutral-500 transition hover:bg-yellow-500/10 hover:text-yellow-400"
+                                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-yellow-500/10 hover:text-yellow-700"
                               >
                                 <Pencil size={15} />
                               </button>
@@ -546,7 +546,7 @@ export default function AccountsPage() {
                                 disabled={isDeleting}
                                 onClick={() => void handleDelete(acc)}
                                 aria-label={`Delete ${acc.name}`}
-                                className="rounded-lg p-1.5 text-neutral-500 transition hover:bg-red-500/10 hover:text-red-400"
+                                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-500/10 hover:text-red-600"
                               >
                                 {isDeleting ? (
                                   <Loader2 size={15} className="animate-spin" />
@@ -558,35 +558,35 @@ export default function AccountsPage() {
                           </div>
 
                           <div className="mt-4">
-                            <p className="text-xs text-neutral-400">
+                            <p className="text-xs text-slate-500">
                               ยอดคงเหลือปัจจุบัน
                             </p>
                             <p
                               className={`mt-1 text-2xl font-bold tracking-tight ${acc.current_balance < 0
-                                  ? "text-red-400"
-                                  : "text-white"
+                                  ? "text-red-600"
+                                  : "text-slate-900"
                                 }`}
                             >
                               {formatCurrency(acc.current_balance)}
                             </p>
                           </div>
 
-                          <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-neutral-900 p-2.5 text-xs">
+                          <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
                             <div>
-                              <p className="text-neutral-500">ตั้งต้น</p>
-                              <p className="mt-0.5 truncate font-medium text-neutral-200">
+                              <p className="text-slate-500">ตั้งต้น</p>
+                              <p className="mt-0.5 truncate font-medium text-slate-700">
                                 {formatCurrency(acc.initial_balance)}
                               </p>
                             </div>
                             <div>
-                              <p className="text-neutral-500">เข้า/รับ</p>
-                              <p className="mt-0.5 truncate font-medium text-emerald-400">
+                              <p className="text-slate-500">เข้า/รับ</p>
+                              <p className="mt-0.5 truncate font-medium text-emerald-700">
                                 +{formatCurrency(acc.total_in)}
                               </p>
                             </div>
                             <div>
-                              <p className="text-neutral-500">ออก/จ่าย</p>
-                              <p className="mt-0.5 truncate font-medium text-red-400">
+                              <p className="text-slate-500">ออก/จ่าย</p>
+                              <p className="mt-0.5 truncate font-medium text-red-600">
                                 -{formatCurrency(acc.total_out)}
                               </p>
                             </div>
@@ -594,24 +594,24 @@ export default function AccountsPage() {
                         </div>
 
                         {/* Quick Transaction Actions */}
-                        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-neutral-800 pt-3">
+                        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-200 pt-3">
                           <Link
                             to={`/add-transaction?type=income&account=${acc.id}`}
-                            className="flex items-center justify-center gap-1 rounded-lg bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-400 transition hover:bg-emerald-500/20"
+                            className="flex items-center justify-center gap-1 rounded-lg bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/20"
                           >
                             <ArrowDownCircle size={13} />
                             <span>รับเข้า</span>
                           </Link>
                           <Link
                             to={`/add-transaction?type=expense&account=${acc.id}`}
-                            className="flex items-center justify-center gap-1 rounded-lg bg-red-500/10 py-2 text-xs font-semibold text-red-400 transition hover:bg-red-500/20"
+                            className="flex items-center justify-center gap-1 rounded-lg bg-red-500/10 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-500/20"
                           >
                             <ArrowUpCircle size={13} />
                             <span>จ่ายออก</span>
                           </Link>
                           <Link
                             to={`/add-transaction?type=transfer&account=${acc.id}`}
-                            className="flex items-center justify-center gap-1 rounded-lg bg-blue-500/10 py-2 text-xs font-semibold text-blue-400 transition hover:bg-blue-500/20"
+                            className="flex items-center justify-center gap-1 rounded-lg bg-blue-500/10 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-500/20"
                           >
                             <ArrowLeftRight size={13} />
                             <span>โอน</span>
@@ -638,15 +638,15 @@ export default function AccountsPage() {
               setShowInitModal(false);
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-xs"
         >
-          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-neutral-800 bg-[#171717] text-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-neutral-800 px-6 py-4">
+          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-slate-200 bg-surface text-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <div>
                 <h2 id="init-accounts-title" className="text-lg font-bold">
                   ตั้งค่าเงินที่มีอยู่เป็นค่าเริ่มต้น
                 </h2>
-                <p className="mt-0.5 text-xs text-neutral-400">
+                <p className="mt-0.5 text-xs text-slate-500">
                   กรอกเฉพาะบัญชีที่มีอยู่ (ช่องที่เว้นว่างไว้จะไม่ถูกเพิ่ม)
                 </p>
               </div>
@@ -654,7 +654,7 @@ export default function AccountsPage() {
                 type="button"
                 disabled={savingInit}
                 onClick={() => setShowInitModal(false)}
-                className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
+                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 <X size={18} />
               </button>
@@ -668,11 +668,11 @@ export default function AccountsPage() {
                 {initError && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                    className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700"
                   >
                     <AlertCircle
                       size={18}
-                      className="mt-0.5 shrink-0 text-red-400"
+                      className="mt-0.5 shrink-0 text-red-600"
                     />
                     <span>{initError}</span>
                   </div>
@@ -683,7 +683,7 @@ export default function AccountsPage() {
                   return (
                     <div
                       key={row.key}
-                      className="space-y-3 rounded-xl border border-neutral-800 bg-neutral-900/70 p-4"
+                      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
@@ -695,7 +695,7 @@ export default function AccountsPage() {
                           <button
                             type="button"
                             onClick={() => removeInitRow(row.key)}
-                            className="text-xs text-neutral-500 transition hover:text-red-400"
+                            className="text-xs text-slate-500 transition hover:text-red-600"
                           >
                             ลบแถวนี้
                           </button>
@@ -704,7 +704,7 @@ export default function AccountsPage() {
 
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div>
-                          <label className="mb-1 block text-[11px] text-neutral-400">
+                          <label className="mb-1 block text-[11px] text-slate-500">
                             ชื่อบัญชี / พอร์ต
                           </label>
                           <input
@@ -714,12 +714,12 @@ export default function AccountsPage() {
                               updateInitRow(row.key, { name: e.target.value })
                             }
                             placeholder="เช่น บัญชีเงินเดือน"
-                            className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+                            className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
                           />
                         </div>
 
                         <div>
-                          <label className="mb-1 block text-[11px] text-neutral-400">
+                          <label className="mb-1 block text-[11px] text-slate-500">
                             {row.account_type === "bank"
                               ? "ธนาคาร"
                               : row.account_type === "cash"
@@ -734,7 +734,7 @@ export default function AccountsPage() {
                                   institution: e.target.value,
                                 })
                               }
-                              className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+                              className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
                             >
                               <option value="">เลือกธนาคาร</option>
                               {POPULAR_BANKS.map((bank) => (
@@ -760,13 +760,13 @@ export default function AccountsPage() {
                                     ? "เช่น K-Asset, SCB"
                                     : "ไม่บังคับ"
                               }
-                              className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+                              className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
                             />
                           )}
                         </div>
 
                         <div>
-                          <label className="mb-1 block text-[11px] text-neutral-400">
+                          <label className="mb-1 block text-[11px] text-slate-500">
                             ยอดเงินเริ่มต้น (฿)
                           </label>
                           <input
@@ -778,7 +778,7 @@ export default function AccountsPage() {
                               updateInitRow(row.key, { amount: e.target.value })
                             }
                             placeholder="0.00"
-                            className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm font-semibold text-white outline-none focus:border-blue-500"
+                            className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm font-semibold text-slate-900 outline-none focus:border-blue-500"
                           />
                         </div>
                       </div>
@@ -792,7 +792,7 @@ export default function AccountsPage() {
                       key={typeKey}
                       type="button"
                       onClick={() => addInitRow(typeKey)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:bg-neutral-800 hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
                     >
                       <Plus size={13} />
                       <span>เพิ่ม{ACCOUNT_TYPE_META[typeKey].label}</span>
@@ -801,19 +801,19 @@ export default function AccountsPage() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-neutral-800 px-6 py-4">
+              <div className="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
                 <button
                   type="button"
                   disabled={savingInit}
                   onClick={() => setShowInitModal(false)}
-                  className="rounded-xl border border-neutral-700 px-4 py-2.5 text-sm font-medium text-neutral-300 transition hover:bg-neutral-800"
+                  className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={savingInit}
-                  className="flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:opacity-60"
+                  className="flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60"
                 >
                   {savingInit && <Loader2 size={16} className="animate-spin" />}
                   <span>
@@ -837,10 +837,10 @@ export default function AccountsPage() {
               setShowAddModal(false);
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-[#171717] p-6 text-white shadow-2xl">
-            <div className="mb-5 flex items-center justify-between border-b border-neutral-800 pb-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-surface p-6 text-slate-900 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-4">
               <h2 id="account-form-title" className="text-lg font-bold">
                 {editingAccount ? "แก้ไขบัญชี / เงินตั้งต้น" : "เพิ่มบัญชี / สินทรัพย์"}
               </h2>
@@ -848,7 +848,7 @@ export default function AccountsPage() {
                 type="button"
                 disabled={savingForm}
                 onClick={() => setShowAddModal(false)}
-                className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
+                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 <X size={18} />
               </button>
@@ -857,11 +857,11 @@ export default function AccountsPage() {
             {formError && (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700"
               >
                 <AlertCircle
                   size={18}
-                  className="mt-0.5 shrink-0 text-red-400"
+                  className="mt-0.5 shrink-0 text-red-600"
                 />
                 <span>{formError}</span>
               </div>
@@ -872,7 +872,7 @@ export default function AccountsPage() {
               className="space-y-4"
             >
               <div>
-                <label className="mb-2 block text-xs font-medium text-neutral-300">
+                <label className="mb-2 block text-xs font-medium text-slate-600">
                   ประเภทสินทรัพย์
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -884,8 +884,8 @@ export default function AccountsPage() {
                         type="button"
                         onClick={() => setFormType(typeKey)}
                         className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${formType === typeKey
-                            ? "border-blue-500 bg-blue-500/15 text-blue-300"
-                            : "border-neutral-700 text-neutral-400 hover:bg-neutral-800"
+                            ? "border-blue-500 bg-blue-500/15 text-blue-700"
+                            : "border-slate-300 text-slate-500 hover:bg-slate-100"
                           }`}
                       >
                         {meta.label} ({meta.englishLabel})
@@ -898,7 +898,7 @@ export default function AccountsPage() {
               <div>
                 <label
                   htmlFor="acc-name"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-slate-600"
                 >
                   ชื่อบัญชี / พอร์ต
                 </label>
@@ -909,14 +909,14 @@ export default function AccountsPage() {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="เช่น เงินสด, บัญชีเงินเดือน, พอร์ตหุ้นไทย"
-                  className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="acc-institution"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-slate-600"
                 >
                   {formType === "bank"
                     ? "ธนาคาร"
@@ -932,8 +932,8 @@ export default function AccountsPage() {
                         type="button"
                         onClick={() => setFormInstitution(bank)}
                         className={`rounded-lg border px-2 py-1 text-[11px] transition ${formInstitution === bank
-                            ? "border-blue-500 bg-blue-500/15 text-blue-300"
-                            : "border-neutral-700 text-neutral-400 hover:bg-neutral-800"
+                            ? "border-blue-500 bg-blue-500/15 text-blue-700"
+                            : "border-slate-300 text-slate-500 hover:bg-slate-100"
                           }`}
                       >
                         {bank.split(" ")[0]}
@@ -953,14 +953,14 @@ export default function AccountsPage() {
                         ? "เช่น InnovestX, Dime"
                         : "ไม่บังคับ"
                   }
-                  className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="acc-initial"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-slate-600"
                 >
                   ยอดเงินเริ่มต้น (฿)
                 </label>
@@ -973,23 +973,23 @@ export default function AccountsPage() {
                   value={formBalance}
                   onChange={(e) => setFormBalance(e.target.value)}
                   placeholder="0.00"
-                  className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-base font-semibold text-white outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-base font-semibold text-slate-900 outline-none focus:border-blue-500"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-neutral-800 pt-4">
+              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
                 <button
                   type="button"
                   disabled={savingForm}
                   onClick={() => setShowAddModal(false)}
-                  className="rounded-xl border border-neutral-700 px-4 py-2.5 text-sm font-medium text-neutral-300 transition hover:bg-neutral-800"
+                  className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={savingForm}
-                  className="flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:opacity-60"
+                  className="flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60"
                 >
                   {savingForm && <Loader2 size={16} className="animate-spin" />}
                   <span>

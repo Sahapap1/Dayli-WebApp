@@ -31,7 +31,7 @@ export default function AccountSelect({
     <div>
       <label
         htmlFor={id}
-        className="mb-2 block text-xs font-medium text-neutral-300 sm:text-sm"
+        className="mb-2 block text-xs font-medium text-slate-600 sm:text-sm"
       >
         {label}
       </label>
@@ -41,7 +41,7 @@ export default function AccountSelect({
         required={required}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+        className="w-full rounded-xl border border-slate-300 bg-surface px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-500"
       >
         <option value="">{emptyLabel}</option>
         {options.map((acc) => {

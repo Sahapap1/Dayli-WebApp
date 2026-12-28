@@ -1,4 +1,5 @@
 import { useAuth } from "../../hooks/useAuth";
+import ThemeSwitch from "./ThemeSwitch";
 
 function getInitials(name: string, email?: string): string {
   const cleaned = name.trim();
@@ -27,16 +28,17 @@ export default function Header() {
   const initials = getInitials(fullName, email);
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-800 bg-[#171717] px-6 py-4 lg:px-8">
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-surface px-6 py-4 lg:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-3 pl-12 lg:pl-0" />
 
       <div className="flex items-center gap-3">
+        <ThemeSwitch />
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-500 text-sm font-bold text-white">
           {initials}
         </div>
         <div className="hidden sm:block">
-          <p className="text-sm font-semibold text-white">{displayName}</p>
-          {email && <p className="text-xs text-neutral-400">{email}</p>}
+          <p className="text-sm font-semibold text-slate-900">{displayName}</p>
+          {email && <p className="text-xs text-slate-500">{email}</p>}
         </div>
       </div>
     </header>

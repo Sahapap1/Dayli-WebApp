@@ -235,20 +235,20 @@ export default function TransactionsPage() {
   }, [editType, editCategory]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 text-white">
+    <div className="mx-auto max-w-7xl space-y-6 text-slate-900">
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="mb-2 text-sm text-neutral-500">Report / Transactions</p>
+          <p className="mb-2 text-sm text-slate-500">Report / Transactions</p>
           <h1 className="text-2xl font-bold">Transactions</h1>
-          <p className="mt-1 text-sm text-neutral-400">
+          <p className="mt-1 text-sm text-slate-500">
             View, filter, and manage all your recorded transactions and transfers.
           </p>
         </div>
 
         <Link
           to="/add-transaction"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
         >
           <Plus size={16} />
           <span>Add Transaction</span>
@@ -256,8 +256,8 @@ export default function TransactionsPage() {
       </header>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-800 bg-[#171717] p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1 rounded-xl bg-neutral-900 p-1">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-1 rounded-xl bg-slate-50 p-1">
           {(["all", "income", "expense", "transfer"] as const).map((tab) => (
             <button
               key={tab}
@@ -266,7 +266,7 @@ export default function TransactionsPage() {
               className={`rounded-lg px-4 py-2 text-xs font-semibold capitalize transition ${
                 typeFilter === tab
                   ? "bg-blue-500 text-white"
-                  : "text-neutral-400 hover:text-white"
+                  : "text-slate-500 hover:text-slate-900"
               }`}
             >
               {tab}
@@ -277,35 +277,35 @@ export default function TransactionsPage() {
         <div className="relative flex-1 sm:max-w-xs">
           <Search
             size={16}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
           />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search category, account, description..."
-            className="w-full rounded-xl border border-neutral-700 bg-neutral-900 py-2.5 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-blue-500"
+            className="w-full rounded-xl border border-slate-300 bg-surface py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
           />
         </div>
       </div>
 
       {/* Filtered Totals */}
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-neutral-800 bg-[#171717] p-4">
-          <p className="text-xs text-neutral-400">Filtered Income</p>
-          <p className="mt-2 text-lg font-bold text-emerald-400">
+        <div className="rounded-2xl border border-slate-200 bg-surface p-4">
+          <p className="text-xs text-slate-500">Filtered Income</p>
+          <p className="mt-2 text-lg font-bold text-emerald-700">
             +{formatCurrency(filteredTotals.income)}
           </p>
         </div>
-        <div className="rounded-2xl border border-neutral-800 bg-[#171717] p-4">
-          <p className="text-xs text-neutral-400">Filtered Expenses</p>
-          <p className="mt-2 text-lg font-bold text-red-400">
+        <div className="rounded-2xl border border-slate-200 bg-surface p-4">
+          <p className="text-xs text-slate-500">Filtered Expenses</p>
+          <p className="mt-2 text-lg font-bold text-red-600">
             -{formatCurrency(filteredTotals.expense)}
           </p>
         </div>
-        <div className="rounded-2xl border border-neutral-800 bg-[#171717] p-4">
-          <p className="text-xs text-neutral-400">Net Cashflow</p>
-          <p className="mt-2 text-lg font-bold text-white">
+        <div className="rounded-2xl border border-slate-200 bg-surface p-4">
+          <p className="text-xs text-slate-500">Net Cashflow</p>
+          <p className="mt-2 text-lg font-bold text-slate-900">
             {formatCurrency(filteredTotals.net)}
           </p>
         </div>
@@ -315,9 +315,9 @@ export default function TransactionsPage() {
       {successMessage && (
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3.5 text-sm text-emerald-300"
+          className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3.5 text-sm text-emerald-700"
         >
-          <CheckCircle2 size={18} className="shrink-0 text-emerald-400" />
+          <CheckCircle2 size={18} className="shrink-0 text-emerald-700" />
           <span>{successMessage}</span>
         </div>
       )}
@@ -325,16 +325,16 @@ export default function TransactionsPage() {
       {errorMessage && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-300"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-700"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" />
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-600" />
             <span>{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => void reload()}
-            className="flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
+            className="flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-500/20"
           >
             <RefreshCw size={14} />
             <span>ลองใหม่</span>
@@ -343,17 +343,17 @@ export default function TransactionsPage() {
       )}
 
       {/* List */}
-      <section className="rounded-2xl border border-neutral-800 bg-[#171717]">
+      <section className="rounded-2xl border border-slate-200 bg-surface">
         {loading ? (
           <div className="flex min-h-56 items-center justify-center">
-            <div className="flex items-center gap-3 text-sm text-neutral-400">
-              <Loader2 size={20} className="animate-spin text-blue-500" />
+            <div className="flex items-center gap-3 text-sm text-slate-500">
+              <Loader2 size={20} className="animate-spin text-blue-600" />
               <span>กำลังโหลดรายการทั้งหมด...</span>
             </div>
           </div>
         ) : filteredTransactions.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 px-5 py-14 text-center">
-            <p className="text-sm text-neutral-400">
+            <p className="text-sm text-slate-500">
               {transactions.length === 0
                 ? "ยังไม่มีรายการรายรับ-รายจ่าย"
                 : "ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา"}
@@ -361,14 +361,14 @@ export default function TransactionsPage() {
             {transactions.length === 0 && (
               <Link
                 to="/add-transaction"
-                className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600"
+                className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover"
               >
                 บันทึกรายการแรก
               </Link>
             )}
           </div>
         ) : (
-          <div className="divide-y divide-neutral-800">
+          <div className="divide-y divide-slate-200">
             {filteredTransactions.map((item) => {
               const Icon =
                 item.type === "transfer"
@@ -399,14 +399,14 @@ export default function TransactionsPage() {
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-3 p-4 transition hover:bg-neutral-800/40 sm:px-5"
+                  className="flex items-center justify-between gap-3 p-4 transition hover:bg-slate-50 sm:px-5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
                       className={`rounded-xl p-3 ${
                         isTransfer
-                          ? "bg-blue-500/15 text-blue-400"
-                          : "bg-neutral-800 text-neutral-300"
+                          ? "bg-blue-500/15 text-blue-600"
+                          : "bg-slate-100 text-slate-600"
                       }`}
                     >
                       <Icon size={20} />
@@ -414,12 +414,12 @@ export default function TransactionsPage() {
 
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{title}</p>
-                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
+                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                         <span>{item.category}</span>
                         {accountLabel && (
                           <>
                             <span>·</span>
-                            <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[11px] text-neutral-300">
+                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">
                               {accountLabel}
                             </span>
                           </>
@@ -437,16 +437,16 @@ export default function TransactionsPage() {
                       <p
                         className={`text-sm font-semibold ${
                           isTransfer
-                            ? "text-blue-400"
+                            ? "text-blue-600"
                             : isIncome
-                              ? "text-emerald-400"
-                              : "text-red-400"
+                              ? "text-emerald-700"
+                              : "text-red-600"
                         }`}
                       >
                         {isTransfer ? "⇄ " : isIncome ? "+" : "-"}
                         {formatCurrency(item.amount)}
                       </p>
-                      <p className="mt-1 text-xs text-neutral-500">
+                      <p className="mt-1 text-xs text-slate-500">
                         {isTransfer
                           ? "Transfer"
                           : isIncome
@@ -460,7 +460,7 @@ export default function TransactionsPage() {
                       disabled={isDeleting}
                       onClick={() => handleEdit(item.id)}
                       aria-label={`Edit ${title}`}
-                      className="rounded-lg p-2 text-neutral-500 transition hover:bg-yellow-500/10 hover:text-yellow-400 disabled:opacity-50"
+                      className="rounded-lg p-2 text-slate-500 transition hover:bg-yellow-500/10 hover:text-yellow-700 disabled:opacity-50"
                     >
                       <Pencil size={16} />
                     </button>
@@ -470,7 +470,7 @@ export default function TransactionsPage() {
                       disabled={isDeleting}
                       onClick={() => void handleDelete(item.id)}
                       aria-label={`Delete ${title}`}
-                      className="rounded-lg p-2 text-neutral-500 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
+                      className="rounded-lg p-2 text-slate-500 transition hover:bg-red-500/10 hover:text-red-600 disabled:opacity-50"
                     >
                       {isDeleting ? (
                         <Loader2 size={16} className="animate-spin" />
@@ -497,15 +497,15 @@ export default function TransactionsPage() {
               closeEditModal();
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-neutral-800 bg-[#171717] p-6 text-white shadow-2xl">
-            <div className="mb-6 flex items-center justify-between border-b border-neutral-800 pb-4">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-surface p-6 text-slate-900 shadow-2xl">
+            <div className="mb-6 flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
                 <h2 id="edit-transaction-title" className="text-lg font-bold">
                   แก้ไขรายการ
                 </h2>
-                <p className="mt-0.5 text-xs text-neutral-400">
+                <p className="mt-0.5 text-xs text-slate-500">
                   ปรับปรุงข้อมูลรายรับ-รายจ่าย การโอนเงิน และบัญชีที่เกี่ยวข้อง
                 </p>
               </div>
@@ -514,7 +514,7 @@ export default function TransactionsPage() {
                 disabled={savingEdit}
                 onClick={closeEditModal}
                 aria-label="ปิดหน้าต่างแก้ไข"
-                className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-neutral-800 hover:text-white disabled:opacity-50"
+                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
               >
                 <X size={18} />
               </button>
@@ -523,11 +523,11 @@ export default function TransactionsPage() {
             {editError && (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700"
               >
                 <AlertCircle
                   size={18}
-                  className="mt-0.5 shrink-0 text-red-400"
+                  className="mt-0.5 shrink-0 text-red-600"
                 />
                 <span>{editError}</span>
               </div>
@@ -536,7 +536,7 @@ export default function TransactionsPage() {
             <form onSubmit={(e) => void handleSaveEdit(e)} className="space-y-4">
               {/* Type */}
               <div>
-                <label className="mb-2 block text-xs font-medium text-neutral-300">
+                <label className="mb-2 block text-xs font-medium text-slate-600">
                   Transaction Type
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -545,8 +545,8 @@ export default function TransactionsPage() {
                     onClick={() => handleTypeSwitch("income")}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition sm:text-sm ${
                       editType === "income"
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
-                        : "border-neutral-700 text-neutral-400 hover:bg-neutral-800"
+                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-700"
+                        : "border-slate-300 text-slate-500 hover:bg-slate-100"
                     }`}
                   >
                     <ArrowDownCircle size={16} />
@@ -558,8 +558,8 @@ export default function TransactionsPage() {
                     onClick={() => handleTypeSwitch("expense")}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition sm:text-sm ${
                       editType === "expense"
-                        ? "border-red-500 bg-red-500/10 text-red-400"
-                        : "border-neutral-700 text-neutral-400 hover:bg-neutral-800"
+                        ? "border-red-500 bg-red-500/10 text-red-600"
+                        : "border-slate-300 text-slate-500 hover:bg-slate-100"
                     }`}
                   >
                     <ArrowUpCircle size={16} />
@@ -571,8 +571,8 @@ export default function TransactionsPage() {
                     onClick={() => handleTypeSwitch("transfer")}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition sm:text-sm ${
                       editType === "transfer"
-                        ? "border-blue-500 bg-blue-500/10 text-blue-400"
-                        : "border-neutral-700 text-neutral-400 hover:bg-neutral-800"
+                        ? "border-blue-500 bg-blue-500/10 text-blue-600"
+                        : "border-slate-300 text-slate-500 hover:bg-slate-100"
                     }`}
                   >
                     <ArrowLeftRight size={16} />
@@ -624,7 +624,7 @@ export default function TransactionsPage() {
               <div>
                 <label
                   htmlFor="edit-amount"
-                  className="mb-2 block text-xs font-medium text-neutral-300"
+                  className="mb-2 block text-xs font-medium text-slate-600"
                 >
                   Amount
                 </label>
@@ -641,7 +641,7 @@ export default function TransactionsPage() {
                 <div>
                   <label
                     htmlFor="edit-category"
-                    className="mb-2 flex items-center gap-1.5 text-xs font-medium text-neutral-300"
+                    className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-600"
                   >
                     <Tag size={14} />
                     <span>Category</span>
@@ -651,7 +651,7 @@ export default function TransactionsPage() {
                     required
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value)}
-                    className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500"
                   >
                     <option value="">Select category</option>
                     {categoryOptions.map((cat) => (
@@ -665,7 +665,7 @@ export default function TransactionsPage() {
                 <div>
                   <label
                     htmlFor="edit-date"
-                    className="mb-2 flex items-center gap-1.5 text-xs font-medium text-neutral-300"
+                    className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-600"
                   >
                     <CalendarDays size={14} />
                     <span>Date</span>
@@ -676,7 +676,7 @@ export default function TransactionsPage() {
                     required
                     value={editDate}
                     onChange={(e) => setEditDate(e.target.value)}
-                    className="w-full rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -685,11 +685,11 @@ export default function TransactionsPage() {
               <div>
                 <label
                   htmlFor="edit-description"
-                  className="mb-2 flex items-center gap-1.5 text-xs font-medium text-neutral-300"
+                  className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-600"
                 >
                   <FileText size={14} />
                   <span>Description</span>
-                  <span className="text-neutral-500">(Optional)</span>
+                  <span className="text-slate-500">(Optional)</span>
                 </label>
                 <textarea
                   id="edit-description"
@@ -697,24 +697,24 @@ export default function TransactionsPage() {
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   placeholder="What was this transaction for?"
-                  className="w-full resize-none rounded-xl border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-neutral-600 focus:border-blue-500"
+                  className="w-full resize-none rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500"
                 />
               </div>
 
               {/* Actions */}
-              <div className="flex justify-end gap-3 border-t border-neutral-800 pt-4">
+              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
                 <button
                   type="button"
                   disabled={savingEdit}
                   onClick={closeEditModal}
-                  className="rounded-xl border border-neutral-700 px-4 py-2.5 text-sm font-medium text-neutral-300 transition hover:bg-neutral-800 disabled:opacity-60"
+                  className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-60"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {savingEdit && <Loader2 size={16} className="animate-spin" />}
                   <span>{savingEdit ? "กำลังบันทึก..." : "บันทึกการแก้ไข"}</span>

@@ -139,31 +139,31 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-950 p-4 text-white">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4 text-slate-700">
       <div className="w-full max-w-md">
         {/* Brand */}
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500 shadow-lg shadow-blue-500/20">
             <Wallet size={24} className="text-white" />
           </div>
-          <h1 className="text-2xl font-bold tracking-wide text-white">DAYLI</h1>
-          <p className="mt-1 text-xs tracking-[3px] text-blue-400">
+          <h1 className="text-2xl font-bold tracking-wide text-slate-900">DAYLI</h1>
+          <p className="mt-1 text-xs tracking-[3px] text-blue-600">
             PERSONAL FINANCE
           </p>
         </div>
 
         {/* Auth Card */}
-        <section className="rounded-2xl border border-neutral-800 bg-[#171717] p-6 shadow-2xl sm:p-8">
+        <section className="rounded-2xl border border-slate-200 bg-surface p-6 shadow-2xl sm:p-8">
           {/* Mode Tabs */}
           {mode !== "forgot" ? (
-            <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-neutral-900 p-1">
+            <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-50 p-1">
               <button
                 type="button"
                 onClick={() => switchMode("login")}
                 className={`rounded-lg py-2.5 text-sm font-medium transition ${
                   mode === "login"
                     ? "bg-blue-500 text-white shadow-sm"
-                    : "text-neutral-400 hover:text-white"
+                    : "text-slate-500 hover:text-slate-900"
                 }`}
               >
                 เข้าสู่ระบบ
@@ -174,7 +174,7 @@ export default function LoginPage() {
                 className={`rounded-lg py-2.5 text-sm font-medium transition ${
                   mode === "signup"
                     ? "bg-blue-500 text-white shadow-sm"
-                    : "text-neutral-400 hover:text-white"
+                    : "text-slate-500 hover:text-slate-900"
                 }`}
               >
                 สมัครสมาชิก
@@ -182,10 +182,10 @@ export default function LoginPage() {
             </div>
           ) : (
             <div className="mb-6">
-              <h2 className="text-lg font-semibold text-white">
+              <h2 className="text-lg font-semibold text-slate-900">
                 ลืมรหัสผ่าน
               </h2>
-              <p className="mt-1 text-sm text-neutral-400">
+              <p className="mt-1 text-sm text-slate-500">
                 กรอกอีเมลที่ใช้สมัครเพื่อรับลิงก์สำหรับตั้งรหัสผ่านใหม่
               </p>
             </div>
@@ -195,9 +195,9 @@ export default function LoginPage() {
           {errorMessage && (
             <div
               role="alert"
-              className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+              className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700"
             >
-              <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" />
+              <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-600" />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -205,11 +205,11 @@ export default function LoginPage() {
           {successMessage && (
             <div
               role="status"
-              className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
+              className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700"
             >
               <CheckCircle2
                 size={18}
-                className="mt-0.5 shrink-0 text-emerald-400"
+                className="mt-0.5 shrink-0 text-emerald-700"
               />
               <span>{successMessage}</span>
             </div>
@@ -221,14 +221,14 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="fullName"
-                  className="mb-2 block text-sm font-medium text-neutral-300"
+                  className="mb-2 block text-sm font-medium text-slate-600"
                 >
                   ชื่อ-นามสกุล
                 </label>
                 <div className="relative">
                   <User
                     size={17}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
                   />
                   <input
                     id="fullName"
@@ -237,7 +237,7 @@ export default function LoginPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="เช่น สมชาย ใจดี"
-                    className="w-full rounded-xl border border-neutral-700 bg-neutral-900 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-blue-500"
+                    className="w-full rounded-xl border border-slate-300 bg-surface py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -247,14 +247,14 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 block text-sm font-medium text-neutral-300"
+                className="mb-2 block text-sm font-medium text-slate-600"
               >
                 อีเมล
               </label>
               <div className="relative">
                 <Mail
                   size={17}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
                 />
                 <input
                   id="email"
@@ -264,7 +264,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full rounded-xl border border-neutral-700 bg-neutral-900 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-blue-500"
+                  className="w-full rounded-xl border border-slate-300 bg-surface py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
                 />
               </div>
             </div>
@@ -275,7 +275,7 @@ export default function LoginPage() {
                 <div className="mb-2 flex items-center justify-between">
                   <label
                     htmlFor="password"
-                    className="block text-sm font-medium text-neutral-300"
+                    className="block text-sm font-medium text-slate-600"
                   >
                     รหัสผ่าน
                   </label>
@@ -283,7 +283,7 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => switchMode("forgot")}
-                      className="text-xs text-blue-400 transition hover:text-blue-300"
+                      className="text-xs text-blue-600 transition hover:text-blue-800"
                     >
                       ลืมรหัสผ่าน?
                     </button>
@@ -293,7 +293,7 @@ export default function LoginPage() {
                 <div className="relative">
                   <Lock
                     size={17}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
                   />
                   <input
                     id="password"
@@ -306,13 +306,13 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-xl border border-neutral-700 bg-neutral-900 py-3 pl-10 pr-11 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-blue-500"
+                    className="w-full rounded-xl border border-slate-300 bg-surface py-3 pl-10 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-neutral-500 transition hover:text-neutral-300"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-500 transition hover:text-slate-700"
                   >
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
@@ -325,14 +325,14 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="confirmPassword"
-                  className="mb-2 block text-sm font-medium text-neutral-300"
+                  className="mb-2 block text-sm font-medium text-slate-600"
                 >
                   ยืนยันรหัสผ่าน
                 </label>
                 <div className="relative">
                   <Lock
                     size={17}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
                   />
                   <input
                     id="confirmPassword"
@@ -343,7 +343,7 @@ export default function LoginPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-xl border border-neutral-700 bg-neutral-900 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-blue-500"
+                    className="w-full rounded-xl border border-slate-300 bg-surface py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -353,7 +353,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting && <Loader2 size={17} className="animate-spin" />}
               <span>
@@ -376,7 +376,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => switchMode("login")}
-              className="mt-4 w-full text-center text-sm text-neutral-400 transition hover:text-white"
+              className="mt-4 w-full text-center text-sm text-slate-500 transition hover:text-slate-900"
             >
               กลับไปหน้าเข้าสู่ระบบ
             </button>

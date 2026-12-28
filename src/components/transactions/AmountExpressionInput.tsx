@@ -39,14 +39,14 @@ export default function AmountExpressionInput({
 
   const inputClasses =
     size === "lg"
-      ? "w-full rounded-xl border border-neutral-700 bg-neutral-900 py-4 pl-10 pr-28 text-2xl font-semibold text-white outline-none transition placeholder:text-base placeholder:font-normal placeholder:text-neutral-600 focus:border-blue-500"
-      : "w-full rounded-xl border border-neutral-700 bg-neutral-900 py-3 pl-9 pr-24 text-lg font-semibold text-white outline-none transition placeholder:text-sm placeholder:font-normal placeholder:text-neutral-600 focus:border-blue-500";
+      ? "w-full rounded-xl border border-slate-300 bg-surface py-4 pl-10 pr-28 text-2xl font-semibold text-slate-900 outline-none transition placeholder:text-base placeholder:font-normal placeholder:text-slate-400 focus:border-blue-500"
+      : "w-full rounded-xl border border-slate-300 bg-surface py-3 pl-9 pr-24 text-lg font-semibold text-slate-900 outline-none transition placeholder:text-sm placeholder:font-normal placeholder:text-slate-400 focus:border-blue-500";
 
   return (
     <div className="space-y-2">
       <div className="relative">
         <span
-          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-neutral-500 ${
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-500 ${
             size === "lg" ? "left-4" : "left-3.5"
           }`}
         >
@@ -71,7 +71,7 @@ export default function AmountExpressionInput({
             type="button"
             onClick={applyCalculatedResult}
             title="คลิกเพื่อรวมยอดเป็นตัวเลขเดียว"
-            className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-lg bg-blue-500/15 px-2.5 py-1 text-xs font-semibold text-blue-300 transition hover:bg-blue-500/25"
+            className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-lg bg-blue-500/15 px-2.5 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-500/25"
           >
             <span>= {formatCurrency(evaluation.value)}</span>
           </button>
@@ -83,7 +83,7 @@ export default function AmountExpressionInput({
           <button
             type="button"
             onClick={appendPlus}
-            className="inline-flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs font-semibold text-neutral-300 transition hover:border-neutral-600 hover:bg-neutral-800 hover:text-white"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-100 hover:text-slate-900"
           >
             <Plus size={12} />
             <span>บวกเพิ่ม</span>
@@ -93,18 +93,18 @@ export default function AmountExpressionInput({
             <button
               type="button"
               onClick={applyCalculatedResult}
-              className="rounded-lg border border-blue-500/40 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-300 transition hover:bg-blue-500/20"
+              className="rounded-lg border border-blue-500/40 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-500/20"
             >
               รวมยอด (=)
             </button>
           )}
         </div>
 
-        <p className="text-[11px] text-neutral-500">
+        <p className="text-[11px] text-slate-500">
           {evaluation.error && evaluation.error !== "INCOMPLETE" ? (
-            <span className="text-red-400">{evaluation.error}</span>
+            <span className="text-red-600">{evaluation.error}</span>
           ) : evaluation.isExpression && evaluation.value !== null ? (
-            <span className="text-emerald-400">
+            <span className="text-emerald-700">
               ยอดรวมที่จะบันทึก: {formatCurrency(evaluation.value)}
             </span>
           ) : evaluation.error === "INCOMPLETE" ? (

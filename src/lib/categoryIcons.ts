@@ -39,7 +39,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   Bills: "bg-cyan-500",
   Entertainment: "bg-pink-500",
   Health: "bg-emerald-500",
-  Other: "bg-neutral-500",
+  Other: "bg-slate-400",
 };
 
 export function getCategoryIcon(category: string): LucideIcon {
@@ -47,5 +47,5 @@ export function getCategoryIcon(category: string): LucideIcon {
 }
 
 export function getCategoryColor(category: string): string {
-  return CATEGORY_COLORS[category] ?? "bg-neutral-500";
+  return CATEGORY_COLORS[category] ?? "bg-slate-400";
 }

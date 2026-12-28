@@ -203,25 +203,25 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 text-white">
+    <div className="mx-auto max-w-7xl space-y-8 text-slate-900">
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="mb-2 text-sm text-neutral-500">Overview / Dashboard</p>
+          <p className="mb-2 text-sm text-slate-500">Overview / Dashboard</p>
           <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="mt-1 text-sm text-neutral-400">
+          <p className="mt-1 text-sm text-slate-500">
             Here's your financial overview.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 rounded-xl border border-neutral-800 bg-[#171717] px-4 py-2.5 text-sm text-neutral-300">
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-surface px-4 py-2.5 text-sm text-slate-600">
             <span>{currentMonthLabel}</span>
           </div>
 
           <Link
             to="/add-transaction"
-            className="flex items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600"
+            className="flex items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
           >
             <Plus size={16} />
             <span>Add Transaction</span>
@@ -233,16 +233,16 @@ export default function DashboardPage() {
       {errorMessage && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-300"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-700"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" />
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-600" />
             <span>{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => void Promise.all([reload(), reloadAccounts()])}
-            className="flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
+            className="flex items-center gap-1.5 rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-500/20"
           >
             <RefreshCw size={14} />
             <span>ลองใหม่</span>
@@ -251,9 +251,9 @@ export default function DashboardPage() {
       )}
 
       {loading ? (
-        <div className="flex min-h-64 items-center justify-center rounded-2xl border border-neutral-800 bg-[#171717]">
-          <div className="flex items-center gap-3 text-sm text-neutral-400">
-            <Loader2 size={20} className="animate-spin text-blue-500" />
+        <div className="flex min-h-64 items-center justify-center rounded-2xl border border-slate-200 bg-surface">
+          <div className="flex items-center gap-3 text-sm text-slate-500">
+            <Loader2 size={20} className="animate-spin text-blue-600" />
             <span>กำลังโหลดข้อมูลรายรับ-รายจ่าย...</span>
           </div>
         </div>
@@ -265,18 +265,18 @@ export default function DashboardPage() {
               const Icon = item.icon;
 
               const colors = {
-                blue: "bg-blue-500/10 text-blue-400",
-                emerald: "bg-emerald-500/10 text-emerald-400",
-                red: "bg-red-500/10 text-red-400",
+                blue: "bg-blue-500/10 text-blue-600",
+                emerald: "bg-emerald-500/10 text-emerald-700",
+                red: "bg-red-500/10 text-red-600",
               };
 
               return (
                 <div
                   key={item.title}
-                  className="rounded-2xl border border-neutral-800 bg-[#171717] p-5"
+                  className="rounded-2xl border border-slate-200 bg-surface p-5"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-sm text-neutral-400">{item.title}</p>
+                    <p className="text-sm text-slate-500">{item.title}</p>
                     <div className={`rounded-xl p-3 ${colors[item.color]}`}>
                       <Icon size={21} />
                     </div>
@@ -286,7 +286,7 @@ export default function DashboardPage() {
                     {item.amount}
                   </h2>
 
-                  <p className="mt-2 text-xs text-neutral-500">
+                  <p className="mt-2 text-xs text-slate-500">
                     {item.subtitle}
                   </p>
                 </div>
@@ -295,30 +295,30 @@ export default function DashboardPage() {
           </section>
 
           {/* Accounts & Assets Strip */}
-          <section className="rounded-2xl border border-neutral-800 bg-[#171717] p-5">
+          <section className="rounded-2xl border border-slate-200 bg-surface p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-semibold">กระเป๋าเงิน & สินทรัพย์ที่มีอยู่</h2>
-                <p className="mt-0.5 text-xs text-neutral-500">
+                <p className="mt-0.5 text-xs text-slate-500">
                   แยกตามเงินสด บัญชีธนาคาร หุ้น และกองทุน
                 </p>
               </div>
               <Link
                 to="/accounts"
-                className="text-sm font-medium text-blue-400 transition hover:text-blue-300"
+                className="text-sm font-medium text-blue-600 transition hover:text-blue-800"
               >
                 {accounts.length === 0 ? "ตั้งค่ายอดเริ่มต้น" : "จัดการบัญชีทั้งหมด"}
               </Link>
             </div>
 
             {accounts.length === 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-neutral-700 bg-neutral-900/50 px-4 py-3 text-sm text-neutral-400">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-500">
                 <span>
                   ยังไม่ได้กำหนดเงินสด บัญชีธนาคาร หุ้น หรือกองทุนเริ่มต้น
                 </span>
                 <Link
                   to="/accounts"
-                  className="rounded-lg bg-blue-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-600"
+                  className="rounded-lg bg-blue-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-primary-hover"
                 >
                   ตั้งค่าเงินเริ่มต้น
                 </Link>
@@ -336,22 +336,22 @@ export default function DashboardPage() {
                     <Link
                       key={typeKey}
                       to="/accounts"
-                      className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/70 p-3.5 transition hover:border-neutral-700"
+                      className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5 transition hover:border-slate-300"
                     >
                       <div className="flex items-center gap-3">
                         <div className={`rounded-lg p-2 ${meta.badgeClass}`}>
                           <Icon size={17} />
                         </div>
                         <div>
-                          <p className="text-xs text-neutral-400">
+                          <p className="text-xs text-slate-500">
                             {meta.label}
                           </p>
-                          <p className="text-sm font-bold text-white">
+                          <p className="text-sm font-bold text-slate-900">
                             {formatCurrency(accountGroupTotals[typeKey])}
                           </p>
                         </div>
                       </div>
-                      <span className="text-xs text-neutral-500">
+                      <span className="text-xs text-slate-500">
                         {count} บัญชี
                       </span>
                     </Link>
@@ -364,28 +364,28 @@ export default function DashboardPage() {
           {/* Charts */}
           <section className="grid gap-6 xl:grid-cols-3">
             {/* Monthly Overview */}
-            <div className="rounded-2xl border border-neutral-800 bg-[#171717] p-5 xl:col-span-2">
+            <div className="rounded-2xl border border-slate-200 bg-surface p-5 xl:col-span-2">
               <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="font-semibold">Income & Expenses</h2>
-                  <p className="mt-1 text-xs text-neutral-500">
+                  <p className="mt-1 text-xs text-slate-500">
                     Last 6 months financial overview
                   </p>
                 </div>
 
                 <div className="flex gap-4 text-xs">
-                  <span className="flex items-center gap-2 text-neutral-400">
+                  <span className="flex items-center gap-2 text-slate-500">
                     <span className="h-2 w-2 rounded-full bg-blue-500" />
                     Income
                   </span>
-                  <span className="flex items-center gap-2 text-neutral-400">
+                  <span className="flex items-center gap-2 text-slate-500">
                     <span className="h-2 w-2 rounded-full bg-red-500" />
                     Expense
                   </span>
                 </div>
               </div>
 
-              <div className="flex h-64 items-end justify-between gap-3 border-b border-neutral-800 pb-2">
+              <div className="flex h-64 items-end justify-between gap-3 border-b border-slate-200 pb-2">
                 {monthlyData.map((item) => {
                   const incomeHeight =
                     maxChartValue > 0
@@ -421,7 +421,7 @@ export default function DashboardPage() {
                         />
                       </div>
 
-                      <span className="text-xs text-neutral-500">
+                      <span className="text-xs text-slate-500">
                         {item.month}
                       </span>
                     </div>
@@ -431,22 +431,22 @@ export default function DashboardPage() {
             </div>
 
             {/* Expense Categories */}
-            <div className="rounded-2xl border border-neutral-800 bg-[#171717] p-5">
+            <div className="rounded-2xl border border-slate-200 bg-surface p-5">
               <div className="mb-6">
                 <h2 className="font-semibold">Expenses by Category</h2>
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-slate-500">
                   Where your money goes
                 </p>
               </div>
 
               <div className="mb-6">
-                <p className="text-sm text-neutral-400">Total Expenses</p>
+                <p className="text-sm text-slate-500">Total Expenses</p>
                 <h3 className="mt-1 text-2xl font-bold">
                   {formatCurrency(totalExpense)}
                 </h3>
               </div>
 
-              <div className="mb-6 flex h-3 overflow-hidden rounded-full bg-neutral-800">
+              <div className="mb-6 flex h-3 overflow-hidden rounded-full bg-slate-100">
                 {expenseCategories.map((item) => (
                   <div
                     key={item.name}
@@ -457,7 +457,7 @@ export default function DashboardPage() {
               </div>
 
               {expenseCategories.length === 0 ? (
-                <p className="py-6 text-center text-sm text-neutral-500">
+                <p className="py-6 text-center text-sm text-slate-500">
                   ยังไม่มีข้อมูลรายจ่าย
                 </p>
               ) : (
@@ -471,12 +471,12 @@ export default function DashboardPage() {
                         className="flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="rounded-lg bg-neutral-800 p-2">
-                            <Icon size={17} className="text-neutral-300" />
+                          <div className="rounded-lg bg-slate-100 p-2">
+                            <Icon size={17} className="text-slate-600" />
                           </div>
                           <div>
                             <p className="text-sm">{item.name}</p>
-                            <p className="text-xs text-neutral-500">
+                            <p className="text-xs text-slate-500">
                               {item.percent}%
                             </p>
                           </div>
@@ -494,18 +494,18 @@ export default function DashboardPage() {
           </section>
 
           {/* Recent Transactions */}
-          <section className="rounded-2xl border border-neutral-800 bg-[#171717]">
-            <div className="flex items-center justify-between border-b border-neutral-800 p-5">
+          <section className="rounded-2xl border border-slate-200 bg-surface">
+            <div className="flex items-center justify-between border-b border-slate-200 p-5">
               <div>
                 <h2 className="font-semibold">Recent Transactions</h2>
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-slate-500">
                   Your latest financial activities
                 </p>
               </div>
 
               <Link
                 to="/transactions"
-                className="text-sm font-medium text-blue-400 transition hover:text-blue-300"
+                className="text-sm font-medium text-blue-600 transition hover:text-blue-800"
               >
                 View All
               </Link>
@@ -513,18 +513,18 @@ export default function DashboardPage() {
 
             {recentTransactions.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center">
-                <p className="text-sm text-neutral-400">
+                <p className="text-sm text-slate-500">
                   ยังไม่มีรายการรายรับ-รายจ่าย
                 </p>
                 <Link
                   to="/add-transaction"
-                  className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600"
+                  className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover"
                 >
                   บันทึกรายการแรก
                 </Link>
               </div>
             ) : (
-              <div className="divide-y divide-neutral-800">
+              <div className="divide-y divide-slate-200">
                 {recentTransactions.map((item) => {
                   const isIncome = item.type === "income";
                   const isTransfer = item.type === "transfer";
@@ -552,14 +552,14 @@ export default function DashboardPage() {
                   return (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-3 p-4 transition hover:bg-neutral-800/40 sm:px-5"
+                      className="flex items-center justify-between gap-3 p-4 transition hover:bg-slate-50 sm:px-5"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div
                           className={`rounded-xl p-3 ${
                             isTransfer
-                              ? "bg-blue-500/15 text-blue-400"
-                              : "bg-neutral-800 text-neutral-300"
+                              ? "bg-blue-500/15 text-blue-600"
+                              : "bg-slate-100 text-slate-600"
                           }`}
                         >
                           <Icon size={20} />
@@ -569,12 +569,12 @@ export default function DashboardPage() {
                           <p className="truncate text-sm font-medium">
                             {title}
                           </p>
-                          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
+                          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                             <span>{item.category}</span>
                             {accountLabel && (
                               <>
                                 <span>·</span>
-                                <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[11px] text-neutral-300">
+                                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">
                                   {accountLabel}
                                 </span>
                               </>
@@ -591,16 +591,16 @@ export default function DashboardPage() {
                         <p
                           className={`text-sm font-semibold ${
                             isTransfer
-                              ? "text-blue-400"
+                              ? "text-blue-600"
                               : isIncome
-                                ? "text-emerald-400"
-                                : "text-red-400"
+                                ? "text-emerald-700"
+                                : "text-red-600"
                           }`}
                         >
                           {isTransfer ? "⇄ " : isIncome ? "+" : "-"}
                           {formatCurrency(item.amount)}
                         </p>
-                        <p className="mt-1 text-xs text-neutral-500">
+                        <p className="mt-1 text-xs text-slate-500">
                           {isTransfer
                             ? "Transfer"
                             : isIncome

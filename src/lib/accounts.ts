@@ -28,25 +28,25 @@ export const ACCOUNT_TYPE_META: Record<
     label: "เงินสด",
     englishLabel: "Cash",
     description: "เงินสดในกระเป๋าหรือเงินสำรองติดตัว",
-    badgeClass: "bg-emerald-500/15 text-emerald-400",
+    badgeClass: "bg-emerald-500/15 text-emerald-700",
   },
   bank: {
     label: "บัญชีธนาคาร",
     englishLabel: "Bank",
     description: "บัญชีออมทรัพย์ กระแสรายวัน หรือเงินฝากประจำ",
-    badgeClass: "bg-blue-500/15 text-blue-400",
+    badgeClass: "bg-blue-500/15 text-blue-600",
   },
   stock: {
     label: "หุ้น",
     englishLabel: "Stock",
     description: "พอร์ตลงทุนหุ้นไทย หุ้นต่างประเทศ",
-    badgeClass: "bg-purple-500/15 text-purple-400",
+    badgeClass: "bg-purple-500/15 text-purple-700",
   },
   fund: {
     label: "กองทุน",
     englishLabel: "Fund",
     description: "กองทุนรวม SSF, RMF, ThaiESG",
-    badgeClass: "bg-amber-500/15 text-amber-400",
+    badgeClass: "bg-amber-500/15 text-amber-700",
   },
 };
 
