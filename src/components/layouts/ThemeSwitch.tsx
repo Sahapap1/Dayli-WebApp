@@ -12,6 +12,10 @@ export default function ThemeSwitch() {
   function toggle() {
     const next = !isDark;
     document.documentElement.classList.toggle("dark", next);
+    // Match the browser and status bar to the header (--color-surface).
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", next ? "#171717" : "#ffffff");
     try {
       localStorage.setItem(STORAGE_KEY, next ? "dark" : "light");
     } catch {
