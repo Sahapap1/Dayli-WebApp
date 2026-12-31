@@ -18,6 +18,7 @@ import { getMonthRange } from "../lib/budgets";
 import {
   TRANSACTION_CATEGORIES,
   formatCurrency,
+  getCategoryLabel,
   getTodayDateString,
 } from "../lib/transactions";
 import type { TransactionRecord } from "../types/transaction";
@@ -34,17 +35,37 @@ interface PeriodStats {
 }
 
 const WEEKDAY_LABELS = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+const WEEKDAY_NAMES = [
+  "อาทิตย์",
+  "จันทร์",
+  "อังคาร",
+  "พุธ",
+  "พฤหัสบดี",
+  "ศุกร์",
+  "เสาร์",
+];
+// Indexes match Date.getDay(), listed Monday first.
+const ALL_WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];
+const WEEKDAY_GROUPS = [
+  { label: "ทุกวัน", days: ALL_WEEKDAYS },
+  { label: "จันทร์–ศุกร์", days: [1, 2, 3, 4, 5] },
+  { label: "เสาร์–อาทิตย์", days: [6, 0] },
+];
 const QUICK_PRESETS = [100, 150, 200, 300];
 
-const CATEGORY_THAI_LABELS: Record<string, string> = {
-  Food: "ค่ากิน (Food)",
-  Transportation: "ค่าเดินทาง (Transportation)",
-  Shopping: "ช้อปปิ้ง (Shopping)",
-  Bills: "บิล/ค่าใช้จ่าย (Bills)",
-  Entertainment: "บันเทิง (Entertainment)",
-  Health: "สุขภาพ (Health)",
-  Other: "อื่นๆ (Other)",
-};
+function isSameWeekdays(a: number[], b: number[]): boolean {
+  return a.length === b.length && a.every((day) => b.includes(day));
+}
+
+function describeWeekdays(days: number[]): string {
+  if (isSameWeekdays(days, ALL_WEEKDAYS)) return "ทุกวัน";
+  const group = WEEKDAY_GROUPS.find((item) => isSameWeekdays(item.days, days));
+  if (group) return `ทุกวัน${group.label}`;
+  const names = ALL_WEEKDAYS.filter((day) => days.includes(day)).map(
+    (day) => WEEKDAY_NAMES[day],
+  );
+  return `ทุกวัน${names.join(", ")}`;
+}
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
@@ -168,6 +189,7 @@ export default function PlannerPage() {
   const [periodFocus, setPeriodFocus] = useState<PeriodFocus>("all");
 
   const [dailyInput, setDailyInput] = useState("150");
+  const [weekdays, setWeekdays] = useState<number[]>(ALL_WEEKDAYS);
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [dayBudgetDraft, setDayBudgetDraft] = useState<string>("");
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -185,7 +207,7 @@ export default function PlannerPage() {
     saving,
     errorMessage: budgetError,
     reload: reloadBudgets,
-    applyToAllDays,
+    applyToDates,
     updateDayBudget,
     clearMonthBudgets,
   } = useDailyBudgets(viewYear, viewMonth, category);
@@ -230,6 +252,7 @@ export default function PlannerPage() {
     const list: Array<{
       day: number;
       dateStr: string;
+      weekday: number;
       weekdayLabel: string;
       planned: number;
       hasPlan: boolean;
@@ -251,6 +274,7 @@ export default function PlannerPage() {
       list.push({
         day,
         dateStr,
+        weekday: weekdayIdx,
         weekdayLabel: WEEKDAY_LABELS[weekdayIdx],
         planned,
         hasPlan,
@@ -301,6 +325,16 @@ export default function PlannerPage() {
   const selectedDayTransactions =
     spentByDate.listMap[selectedDayData?.dateStr ?? ""] ?? [];
 
+  const targetDates = calendarDays
+    .filter((d) => weekdays.includes(d.weekday))
+    .map((d) => d.dateStr);
+
+  function toggleWeekday(day: number) {
+    setWeekdays((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
+    );
+  }
+
   function shiftMonth(delta: number) {
     const next = new Date(viewYear, viewMonth + delta, 1);
     const nextYear = next.getFullYear();
@@ -333,17 +367,20 @@ export default function PlannerPage() {
     setActionNotice(null);
   }
 
-  async function handleApplyAll(e: FormEvent<HTMLFormElement>) {
+  async function handleApplyWeekdays(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setActionNotice(null);
     const amount = Number(dailyInput);
     if (!Number.isFinite(amount) || amount < 0) return;
+    if (targetDates.length === 0) return;
 
-    const ok = await applyToAllDays(amount);
+    const ok = await applyToDates(targetDates, amount);
     if (ok) {
-      setDayBudgetDraft(String(amount));
+      if (targetDates.includes(activeSelectedDate)) {
+        setDayBudgetDraft(String(amount));
+      }
       setActionNotice(
-        `บันทึกงบ ${CATEGORY_THAI_LABELS[category] ?? category} วันละ ${formatCurrency(amount)} ให้ทั้ง ${daysInMonth} วันลง Supabase แล้ว`,
+        `บันทึกงบ ${getCategoryLabel(category)} ${describeWeekdays(weekdays)} วันละ ${formatCurrency(amount)} แล้ว (${targetDates.length} วัน)`,
       );
     }
   }
@@ -359,7 +396,7 @@ export default function PlannerPage() {
     const ok = await updateDayBudget(selectedDayData.dateStr, amount);
     if (ok) {
       setActionNotice(
-        `อัปเดตงบวันที่ ${selectedDayData.day} เป็น ${formatCurrency(amount)} ลง Supabase แล้ว`,
+        `อัปเดตงบวันที่ ${selectedDayData.day} เป็น ${formatCurrency(amount)} แล้ว`,
       );
     }
   }
@@ -369,7 +406,7 @@ export default function PlannerPage() {
     const ok = await clearMonthBudgets();
     if (ok) {
       setDayBudgetDraft("");
-      setActionNotice("ล้างแผนงบประมาณของเดือนนี้ใน Supabase แล้ว");
+      setActionNotice("ล้างแผนงบประมาณของเดือนนี้แล้ว");
     }
   }
 
@@ -400,7 +437,7 @@ export default function PlannerPage() {
       <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <p className="mb-2 text-sm text-slate-500">
-            Planning / Budget Calendar
+            วางแผน / ปฏิทินงบประมาณ
           </p>
           <h1 className="text-2xl font-bold">ปฏิทินวางแผนงบประมาณ</h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -422,7 +459,7 @@ export default function PlannerPage() {
           >
             {TRANSACTION_CATEGORIES.expense.map((cat) => (
               <option key={cat} value={cat}>
-                {CATEGORY_THAI_LABELS[cat] ?? cat}
+                {getCategoryLabel(cat)}
               </option>
             ))}
           </select>
@@ -497,10 +534,10 @@ export default function PlannerPage() {
       {/* Bulk Daily Plan Setup */}
       <section className="rounded-2xl border border-slate-200 bg-surface p-5">
         <form
-          onSubmit={(e) => void handleApplyAll(e)}
+          onSubmit={(e) => void handleApplyWeekdays(e)}
           className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
         >
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 space-y-3">
             <label
               htmlFor="daily-budget-input"
               className="flex items-center gap-2 text-sm font-medium text-slate-600"
@@ -509,10 +546,59 @@ export default function PlannerPage() {
               <span>
                 ตั้งงบรายวันสำหรับ{" "}
                 <strong className="text-slate-900">
-                  {CATEGORY_THAI_LABELS[category] ?? category}
+                  {getCategoryLabel(category)}
                 </strong>
               </span>
             </label>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-1.5">
+                {WEEKDAY_GROUPS.map((group) => {
+                  const active = isSameWeekdays(weekdays, group.days);
+                  return (
+                    <button
+                      key={group.label}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setWeekdays(group.days)}
+                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                        active
+                          ? "border-blue-500 bg-blue-500/15 text-blue-700"
+                          : "border-slate-300 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                      }`}
+                    >
+                      {group.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="เลือกวันในสัปดาห์"
+                className="grid max-w-sm grid-cols-7 gap-1.5"
+              >
+                {ALL_WEEKDAYS.map((day) => {
+                  const active = weekdays.includes(day);
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={`วัน${WEEKDAY_NAMES[day]}`}
+                      onClick={() => toggleWeekday(day)}
+                      className={`rounded-lg border py-2 text-sm font-semibold transition ${
+                        active
+                          ? "border-blue-500 bg-blue-500 text-white"
+                          : "border-slate-300 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                      }`}
+                    >
+                      {WEEKDAY_LABELS[day]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative w-44">
@@ -553,7 +639,7 @@ export default function PlannerPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || targetDates.length === 0}
               className="flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60"
             >
               {saving ? (
@@ -561,7 +647,11 @@ export default function PlannerPage() {
               ) : (
                 <CalendarDays size={16} />
               )}
-              <span>กำหนดให้ทุกวัน ({daysInMonth} วัน)</span>
+              <span>
+                {targetDates.length === 0
+                  ? "เลือกวันก่อนบันทึก"
+                  : `บันทึกงบ (${targetDates.length} วัน)`}
+              </span>
             </button>
 
             <button
@@ -921,7 +1011,7 @@ export default function PlannerPage() {
                 {/* Day Transactions List */}
                 <div className="border-t border-slate-200 pt-4">
                   <h3 className="mb-3 text-xs font-semibold text-slate-500">
-                    รายการ {category} ในวันนี้ ({selectedDayTransactions.length})
+                    รายการ{getCategoryLabel(category)}ในวันนี้ ({selectedDayTransactions.length})
                   </h3>
 
                   {selectedDayTransactions.length === 0 ? (
@@ -936,7 +1026,7 @@ export default function PlannerPage() {
                           className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs"
                         >
                           <span className="truncate text-slate-700">
-                            {tx.description?.trim() || tx.category}
+                            {tx.description?.trim() || getCategoryLabel(tx.category)}
                           </span>
                           <span className="shrink-0 font-semibold text-red-600">
                             -{formatCurrency(tx.amount)}

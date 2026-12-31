@@ -21,7 +21,9 @@ import { computeAccountsWithBalances } from "../lib/accounts";
 import { evaluateAmountExpression } from "../lib/amountExpression";
 import {
   TRANSACTION_CATEGORIES,
+  TRANSACTION_TYPE_LABELS,
   createTransaction,
+  getCategoryLabel,
   getTodayDateString,
 } from "../lib/transactions";
 import type { TransactionType } from "../types/transaction";
@@ -170,11 +172,11 @@ export default function AddTransactionPage() {
       {/* Header */}
       <div className="mb-8">
         <p className="mb-2 text-sm text-slate-500">
-          Transactions / Add Transaction
+          รายการ / เพิ่มรายการ
         </p>
-        <h1 className="text-2xl font-bold">Add Transaction</h1>
+        <h1 className="text-2xl font-bold">เพิ่มรายการ</h1>
         <p className="mt-2 text-sm text-slate-500">
-          บันทึกรายรับ รายจ่าย หรือโอนย้ายเงินระหว่างบัญชี เงินสด หุ้น และกองทุน
+          บันทึกรายรับ รายจ่าย หรือโอนย้ายเงินระหว่างบัญชี เงินสด วอลเล็ต หุ้น และกองทุน
         </p>
       </div>
 
@@ -216,7 +218,7 @@ export default function AddTransactionPage() {
                 to="/dashboard"
                 className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-slate-900"
               >
-                ดูหน้า Dashboard
+                ดูหน้าภาพรวม
               </Link>
             </div>
           </div>
@@ -225,47 +227,47 @@ export default function AddTransactionPage() {
         {/* Transaction Type */}
         <div className="mb-8">
           <label className="mb-3 block text-sm font-medium text-slate-600">
-            Transaction Type
+            ประเภทรายการ
           </label>
 
           <div className="grid grid-cols-3 gap-3">
             <button
               type="button"
               onClick={() => handleTypeChange("income")}
-              className={`flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm transition sm:p-4 ${
+              className={`flex flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2 py-3 text-sm transition sm:flex-row sm:gap-2 sm:p-4 ${
                 type === "income"
                   ? "border-emerald-500 bg-emerald-500/10 text-emerald-700"
                   : "border-slate-300 text-slate-500 hover:bg-slate-100"
               }`}
             >
               <ArrowDownCircle size={19} />
-              <span className="font-semibold">Income</span>
+              <span className="font-semibold">{TRANSACTION_TYPE_LABELS.income}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleTypeChange("expense")}
-              className={`flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm transition sm:p-4 ${
+              className={`flex flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2 py-3 text-sm transition sm:flex-row sm:gap-2 sm:p-4 ${
                 type === "expense"
                   ? "border-red-500 bg-red-500/10 text-red-600"
                   : "border-slate-300 text-slate-500 hover:bg-slate-100"
               }`}
             >
               <ArrowUpCircle size={19} />
-              <span className="font-semibold">Expense</span>
+              <span className="font-semibold">{TRANSACTION_TYPE_LABELS.expense}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleTypeChange("transfer")}
-              className={`flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm transition sm:p-4 ${
+              className={`flex flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2 py-3 text-sm transition sm:flex-row sm:gap-2 sm:p-4 ${
                 type === "transfer"
                   ? "border-blue-500 bg-blue-500/10 text-blue-600"
                   : "border-slate-300 text-slate-500 hover:bg-slate-100"
               }`}
             >
               <ArrowLeftRight size={19} />
-              <span className="font-semibold">Transfer</span>
+              <span className="font-semibold">{TRANSACTION_TYPE_LABELS.transfer}</span>
             </button>
           </div>
         </div>
@@ -288,25 +290,23 @@ export default function AddTransactionPage() {
               </Link>
             </div>
           ) : type === "transfer" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2">
               <AccountSelect
                 id="from-account"
-                label="โอนจากบัญชี (From)"
+                label="โอนจากบัญชี"
                 accounts={accountsWithBalances}
                 value={accountId}
                 onChange={setAccountId}
                 required
-                emptyLabel="เลือกบัญชีต้นทาง"
               />
               <AccountSelect
                 id="to-account"
-                label="โอนไปที่บัญชี (To)"
+                label="โอนไปที่บัญชี"
                 accounts={accountsWithBalances}
                 value={toAccountId}
                 onChange={setToAccountId}
                 required
                 excludeId={accountId}
-                emptyLabel="เลือกบัญชีปลายทาง"
               />
             </div>
           ) : (
@@ -314,13 +314,12 @@ export default function AddTransactionPage() {
               id="account"
               label={
                 type === "income"
-                  ? "รับเงินเข้าบัญชี / กระเป๋าไหน (Receive into)"
-                  : "จ่ายจากบัญชี / กระเป๋าไหน (Pay from)"
+                  ? "รับเงินเข้าบัญชี / กระเป๋าไหน"
+                  : "จ่ายจากบัญชี / กระเป๋าไหน"
               }
               accounts={accountsWithBalances}
               value={accountId}
               onChange={setAccountId}
-              emptyLabel="เลือกบัญชี (หรือเว้นว่างถ้าไม่ระบุ)"
             />
           )}
         </div>
@@ -331,7 +330,7 @@ export default function AddTransactionPage() {
             htmlFor="amount"
             className="mb-2 block text-sm font-medium text-slate-600"
           >
-            Amount
+            จำนวนเงิน
           </label>
 
           <AmountExpressionInput
@@ -350,7 +349,7 @@ export default function AddTransactionPage() {
               className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-600"
             >
               <Tag size={16} />
-              Category
+              หมวดหมู่
             </label>
 
             <select
@@ -360,10 +359,10 @@ export default function AddTransactionPage() {
               onChange={(e) => setCategory(e.target.value)}
               className="w-full rounded-xl border border-slate-300 bg-surface px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-500"
             >
-              <option value="">Select category</option>
+              <option value="">เลือกหมวดหมู่</option>
               {TRANSACTION_CATEGORIES[type].map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {getCategoryLabel(item)}
                 </option>
               ))}
             </select>
@@ -375,7 +374,7 @@ export default function AddTransactionPage() {
               className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-600"
             >
               <CalendarDays size={16} />
-              Date
+              วันที่
             </label>
 
             <input
@@ -396,8 +395,8 @@ export default function AddTransactionPage() {
             className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-600"
           >
             <FileText size={16} />
-            Description
-            <span className="text-slate-500">(Optional)</span>
+            รายละเอียด
+            <span className="text-slate-500">(ไม่บังคับ)</span>
           </label>
 
           <textarea
@@ -405,7 +404,7 @@ export default function AddTransactionPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
-            placeholder="What was this transaction for?"
+            placeholder="รายการนี้เกี่ยวกับอะไร?"
             className="w-full resize-none rounded-xl border border-slate-300 bg-surface px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
           />
         </div>
@@ -422,7 +421,7 @@ export default function AddTransactionPage() {
             }}
             className="rounded-xl border border-slate-300 px-6 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-60"
           >
-            Reset
+            ล้างข้อมูล
           </button>
 
           <button
@@ -437,10 +436,10 @@ export default function AddTransactionPage() {
             )}
             <span>
               {submitting
-                ? "Saving..."
+                ? "กำลังบันทึก..."
                 : type === "transfer"
-                  ? "Save Transfer"
-                  : "Save Transaction"}
+                  ? "บันทึกการโอน"
+                  : "บันทึกรายการ"}
             </span>
           </button>
         </div>

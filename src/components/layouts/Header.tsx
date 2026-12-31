@@ -24,11 +24,12 @@ export default function Header() {
       ? user.user_metadata.full_name
       : "";
   const email = user?.email ?? "";
-  const displayName = fullName || email.split("@")[0] || "User";
+  const displayName = fullName || email.split("@")[0] || "ผู้ใช้";
   const initials = getInitials(fullName, email);
 
+  // Stays put on mobile, where the fixed menu button sits inside this bar.
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-surface px-6 py-4 lg:px-8">
+    <header className="max-lg:sticky max-lg:top-0 max-lg:z-30 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-surface px-6 py-4 lg:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-3 pl-12 lg:pl-0" />
 
       <div className="flex items-center gap-3">

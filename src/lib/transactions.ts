@@ -1,7 +1,9 @@
+import { toThaiError } from "./errors";
 import { supabase } from "./supabase";
 import type {
   CreateTransactionInput,
   TransactionRecord,
+  TransactionType,
   UpdateTransactionInput,
 } from "../types/transaction";
 
@@ -18,6 +20,35 @@ export const TRANSACTION_CATEGORIES = {
   ],
   transfer: ["Internal Transfer", "Investment Top-up", "Cash Withdrawal", "Other"],
 } as const;
+
+export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
+  income: "รายรับ",
+  expense: "รายจ่าย",
+  transfer: "โอนเงิน",
+};
+
+// Categories are stored in English; these are for display only.
+const CATEGORY_LABELS: Record<string, string> = {
+  Salary: "เงินเดือน",
+  Business: "ธุรกิจ",
+  Investment: "การลงทุน",
+  Gift: "ของขวัญ",
+  Food: "ค่าอาหาร",
+  Transportation: "ค่าเดินทาง",
+  Shopping: "ช้อปปิ้ง",
+  Bills: "บิล/ค่าใช้จ่าย",
+  Entertainment: "บันเทิง",
+  Health: "สุขภาพ",
+  "Internal Transfer": "โอนระหว่างบัญชี",
+  "Investment Top-up": "เติมเงินลงทุน",
+  "Cash Withdrawal": "ถอนเงินสด",
+  Transfer: "โอนเงิน",
+  Other: "อื่นๆ",
+};
+
+export function getCategoryLabel(category: string): string {
+  return CATEGORY_LABELS[category] ?? category;
+}
 
 export function getTodayDateString(): string {
   const now = new Date();
@@ -38,9 +69,9 @@ export function formatTransactionDate(dateStr: string): string {
   const [year, month, day] = dateStr.split("-").map(Number);
   if (!year || !month || !day) return dateStr;
   const date = new Date(year, month - 1, day);
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString("th-TH", {
     month: "short",
-    day: "2-digit",
+    day: "numeric",
     year: "numeric",
   });
 }
@@ -66,7 +97,7 @@ export function mapTransactionError(message: string, code?: string): string {
   if (lower.includes("row-level security")) {
     return "ไม่มีสิทธิ์เข้าถึงข้อมูลนี้ กรุณาตรวจสอบ RLS Policy หรือเข้าสู่ระบบใหม่อีกครั้ง";
   }
-  return message;
+  return toThaiError(message);
 }
 
 export async function fetchTransactions(): Promise<TransactionRecord[]> {

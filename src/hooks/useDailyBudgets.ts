@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   deleteMonthlyBudgets,
   fetchMonthlyBudgets,
-  getMonthRange,
   upsertDailyBudgets,
 } from "../lib/budgets";
 import { useAuth } from "./useAuth";
@@ -87,37 +86,31 @@ export function useDailyBudgets(
     }
   }, [userId, year, monthIndex, category, queryKey]);
 
-  const applyToAllDays = useCallback(
-    async (dailyAmount: number): Promise<boolean> => {
+  const applyToDates = useCallback(
+    async (dates: string[], dailyAmount: number): Promise<boolean> => {
       if (!user) return false;
-      const { daysInMonth } = getMonthRange(year, monthIndex);
-      const monthStr = String(monthIndex + 1).padStart(2, "0");
-
-      const entries: Array<{
-        budget_date: string;
-        category: string;
-        amount: number;
-      }> = [];
-      const nextMap: Record<string, number> = {};
-
-      for (let day = 1; day <= daysInMonth; day += 1) {
-        const dateStr = `${year}-${monthStr}-${String(day).padStart(2, "0")}`;
-        entries.push({
-          budget_date: dateStr,
-          category,
-          amount: dailyAmount,
-        });
-        nextMap[dateStr] = dailyAmount;
-      }
+      const applied = Object.fromEntries(
+        dates.map((dateStr) => [dateStr, dailyAmount]),
+      );
 
       setSaving(true);
       try {
-        await upsertDailyBudgets(user.id, entries);
-        setState({
+        await upsertDailyBudgets(
+          user.id,
+          dates.map((dateStr) => ({
+            budget_date: dateStr,
+            category,
+            amount: dailyAmount,
+          })),
+        );
+        setState((prev) => ({
           key: queryKey,
-          budgetByDate: nextMap,
+          budgetByDate: {
+            ...(prev.key === queryKey ? prev.budgetByDate : {}),
+            ...applied,
+          },
           errorMessage: null,
-        });
+        }));
         return true;
       } catch (err) {
         setState((prev) => ({
@@ -133,7 +126,7 @@ export function useDailyBudgets(
         setSaving(false);
       }
     },
-    [user, year, monthIndex, category, queryKey],
+    [user, category, queryKey],
   );
 
   const updateDayBudget = useCallback(
@@ -202,7 +195,7 @@ export function useDailyBudgets(
     saving,
     errorMessage,
     reload,
-    applyToAllDays,
+    applyToDates,
     updateDayBudget,
     clearMonthBudgets,
   };

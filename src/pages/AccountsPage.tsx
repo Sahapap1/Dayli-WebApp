@@ -1,32 +1,49 @@
-import { useMemo, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Link } from "react-router";
 import {
   AlertCircle,
   ArrowDownCircle,
   ArrowLeftRight,
   ArrowUpCircle,
-  Banknote,
   CheckCircle2,
+  ChevronRight,
   Landmark,
   Loader2,
+  Layers,
   Pencil,
-  PieChart,
   Plus,
   RefreshCw,
   Sparkles,
   Trash2,
-  TrendingUp,
   X,
 } from "lucide-react";
+import AccountLogo from "../components/accounts/AccountLogo";
+import { ACCOUNT_ICONS } from "../components/accounts/accountIcons";
+import InstitutionLogo from "../components/accounts/InstitutionLogo";
+import PocketDialog from "../components/accounts/PocketDialog";
+import PocketDetailDialog from "../components/accounts/PocketDetailDialog";
 import { useAccounts } from "../hooks/useAccounts";
 import { useTransactions } from "../hooks/useTransactions";
 import {
   ACCOUNT_TYPE_META,
   ACCOUNT_TYPE_ORDER,
+  INSTITUTION_CHOICES,
   POPULAR_BANKS,
   computeAccountsWithBalances,
+  groupAccountsWithPockets,
 } from "../lib/accounts";
-import { formatCurrency } from "../lib/transactions";
+import { supportsPockets } from "../lib/institutions";
+import {
+  createTransaction,
+  formatCurrency,
+  getTodayDateString,
+} from "../lib/transactions";
 import type {
   AccountType,
   AccountWithBalance,
@@ -40,13 +57,6 @@ interface InitRowDraft {
   institution: string;
   amount: string;
 }
-
-const ACCOUNT_ICONS = {
-  cash: Banknote,
-  bank: Landmark,
-  stock: TrendingUp,
-  fund: PieChart,
-} as const;
 
 function createInitialDraftRows(): InitRowDraft[] {
   return [
@@ -119,36 +129,61 @@ export default function AccountsPage() {
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  // An object, so that the same message again still scrolls to the alert.
+  const [actionError, setActionError] = useState<{ message: string } | null>(
+    null,
+  );
+  const actionAlert = useRef<HTMLDivElement>(null);
+
+  // The alert is at the top of the page, often far above the card.
+  useEffect(() => {
+    if (actionError) actionAlert.current?.scrollIntoView({ block: "center" });
+  }, [actionError]);
+
+  const [pocketForm, setPocketForm] = useState<{
+    account: AccountWithBalance;
+    pocket?: AccountWithBalance;
+  } | null>(null);
+  /** The account whose pockets are open. */
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [savingPocket, setSavingPocket] = useState(false);
 
   const accountsWithBalances = useMemo(
     () => computeAccountsWithBalances(accounts, transactions),
     [accounts, transactions],
   );
 
+  const accountGroups = useMemo(
+    () => groupAccountsWithPockets(accountsWithBalances, transactions),
+    [accountsWithBalances, transactions],
+  );
+
+  const detailGroup = accountGroups.find(
+    ({ account }) => account.id === detailId,
+  );
+
   const totalsByType = useMemo(() => {
     const map: Record<AccountType, { balance: number; count: number }> = {
       cash: { balance: 0, count: 0 },
       bank: { balance: 0, count: 0 },
+      wallet: { balance: 0, count: 0 },
       stock: { balance: 0, count: 0 },
       fund: { balance: 0, count: 0 },
     };
 
     let totalBalance = 0;
-    let totalInitial = 0;
 
-    for (const acc of accountsWithBalances) {
-      map[acc.account_type].balance += acc.current_balance;
-      map[acc.account_type].count += 1;
-      totalBalance += acc.current_balance;
-      totalInitial += acc.initial_balance;
+    for (const { account, balance } of accountGroups) {
+      map[account.account_type].balance += balance;
+      map[account.account_type].count += 1;
+      totalBalance += balance;
     }
 
     return {
       byType: map,
       totalBalance,
-      totalInitial,
     };
-  }, [accountsWithBalances]);
+  }, [accountGroups]);
 
   function openInitWizard() {
     setInitRows(createInitialDraftRows());
@@ -161,6 +196,7 @@ export default function AccountsPage() {
     const defaults: Record<AccountType, { name: string; institution: string }> = {
       cash: { name: "เงินสดสำรอง", institution: "" },
       bank: { name: "บัญชีออมทรัพย์", institution: "SCB (ไทยพาณิชย์)" },
+      wallet: { name: "วอลเล็ต", institution: "TrueMoney (ทรูมันนี่)" },
       stock: { name: "พอร์ตหุ้นเพิ่มเติม", institution: "" },
       fund: { name: "กองทุนเพิ่มเติม", institution: "" },
     };
@@ -241,9 +277,11 @@ export default function AccountsPage() {
         ? "เงินสด"
         : defaultType === "bank"
           ? ""
-          : defaultType === "stock"
-            ? "พอร์ตหุ้น"
-            : "กองทุนรวม",
+          : defaultType === "wallet"
+            ? "วอลเล็ต"
+            : defaultType === "stock"
+              ? "พอร์ตหุ้น"
+              : "กองทุนรวม",
     );
     setFormInstitution(defaultType === "bank" ? "KBank (กสิกรไทย)" : "");
     setFormBalance("");
@@ -256,9 +294,19 @@ export default function AccountsPage() {
     setFormType(acc.account_type);
     setFormName(acc.name);
     setFormInstitution(acc.institution ?? "");
-    setFormBalance(String(acc.initial_balance));
     setFormError(null);
     setShowAddModal(true);
+  }
+
+  function changeFormType(nextType: AccountType) {
+    // A bank picked from the list should not stay on, say, a wallet.
+    if (
+      INSTITUTION_CHOICES[formType].includes(formInstitution) &&
+      !INSTITUTION_CHOICES[nextType].includes(formInstitution)
+    ) {
+      setFormInstitution("");
+    }
+    setFormType(nextType);
   }
 
   async function handleSaveAccountForm(e: FormEvent<HTMLFormElement>) {
@@ -270,21 +318,12 @@ export default function AccountsPage() {
       return;
     }
 
-    const numericBalance = Number(formBalance || "0");
-    if (!Number.isFinite(numericBalance) || numericBalance < 0) {
-      setFormError("กรุณากรอกยอดเงินตั้งต้นตั้งแต่ 0 ขึ้นไป");
-      return;
-    }
-
-    const rounded = Math.round(numericBalance * 100) / 100;
-    setSavingForm(true);
-
     if (editingAccount) {
+      setSavingForm(true);
       const updated = await update(editingAccount.id, {
         name: formName,
         account_type: formType,
         institution: formInstitution,
-        initial_balance: rounded,
       });
       setSavingForm(false);
       if (!updated) {
@@ -296,6 +335,14 @@ export default function AccountsPage() {
       return;
     }
 
+    const numericBalance = Number(formBalance || "0");
+    if (!Number.isFinite(numericBalance) || numericBalance < 0) {
+      setFormError("กรุณากรอกยอดเงินตั้งต้นตั้งแต่ 0 ขึ้นไป");
+      return;
+    }
+
+    const rounded = Math.round(numericBalance * 100) / 100;
+    setSavingForm(true);
     const created = await create({
       name: formName,
       account_type: formType,
@@ -314,13 +361,90 @@ export default function AccountsPage() {
   }
 
   async function handleDelete(acc: AccountWithBalance) {
-    setDeletingId(acc.id);
     setSuccessMessage(null);
+    setActionError(null);
+    if (acc.pocket_count > 0) {
+      setActionError({
+        message: `"${acc.name}" ยังมี ${acc.pocket_count} pocket กรุณาลบ pocket ให้หมดก่อน`,
+      });
+      return;
+    }
+    // Deleting a pocket that holds money would drop it from the total.
+    if (acc.parent_name && acc.current_balance !== 0) {
+      setActionError({
+        message: `pocket "${acc.name}" ยังมียอด ${formatCurrency(acc.current_balance)} กรุณาโอนให้เหลือ 0 ก่อนลบ`,
+      });
+      return;
+    }
+
+    setDeletingId(acc.id);
     const ok = await remove(acc.id);
     setDeletingId(null);
     if (ok) {
-      setSuccessMessage(`ลบบัญชี "${acc.name}" แล้ว`);
+      setSuccessMessage(
+        `ลบ${acc.parent_name ? " pocket " : "บัญชี "}"${acc.name}" แล้ว`,
+      );
     }
+  }
+
+  function openPocketForm(
+    account: AccountWithBalance,
+    pocket?: AccountWithBalance,
+  ) {
+    setSuccessMessage(null);
+    setActionError(null);
+    setPocketForm({ account, pocket });
+  }
+
+  async function handleSavePocket(name: string, amount: number) {
+    if (!pocketForm) return;
+    const { account, pocket } = pocketForm;
+    setActionError(null);
+    setSavingPocket(true);
+
+    const saved = pocket
+      ? await update(pocket.id, { name })
+      : await create({
+          name,
+          account_type: account.account_type,
+          institution: account.institution ?? undefined,
+          initial_balance: 0,
+          parent_id: account.id,
+        });
+    if (!saved) {
+      setSavingPocket(false);
+      return;
+    }
+
+    if (!pocket && amount > 0) {
+      try {
+        await createTransaction({
+          type: "transfer",
+          amount,
+          category: "Internal Transfer",
+          transaction_date: getTodayDateString(),
+          description: "",
+          account_id: account.id,
+          to_account_id: saved.id,
+        });
+        await reloadTransactions();
+      } catch (err) {
+        setActionError({
+          message: `เพิ่ม pocket "${name}" แล้ว แต่ยังไม่ได้แบ่งเงินเข้า: ${
+            err instanceof Error ? err.message : "กรุณาลองโอนอีกครั้ง"
+          }`,
+        });
+        setSavingPocket(false);
+        setPocketForm(null);
+        return;
+      }
+    }
+
+    setSavingPocket(false);
+    setPocketForm(null);
+    setSuccessMessage(
+      pocket ? `แก้ไข pocket "${name}" แล้ว` : `เพิ่ม pocket "${name}" แล้ว`,
+    );
   }
 
   async function handleRetry() {
@@ -336,24 +460,15 @@ export default function AccountsPage() {
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="mb-2 text-sm text-slate-500">
-            Assets / Accounts & Initial Balance
+            สินทรัพย์ / บัญชี
           </p>
-          <h1 className="text-2xl font-bold">กระเป๋าเงิน & สินทรัพย์เริ่มต้น</h1>
+          <h1 className="text-2xl font-bold">กระเป๋าเงิน & สินทรัพย์</h1>
           <p className="mt-1 text-sm text-slate-500">
-            กำหนดเงินสด บัญชีธนาคาร หุ้น และกองทุนที่มีอยู่ พร้อมติดตามยอดคงเหลือและการโอนเงิน
+            จัดการเงินสด บัญชีธนาคาร วอลเล็ต หุ้น และกองทุน พร้อมติดตามยอดคงเหลือและการโอนเงิน
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={openInitWizard}
-            className="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-500/20"
-          >
-            <Sparkles size={16} />
-            <span>ตั้งค่าเงินเริ่มต้น</span>
-          </button>
-
           <button
             type="button"
             onClick={() => openAddAccount("bank")}
@@ -373,6 +488,17 @@ export default function AccountsPage() {
         >
           <CheckCircle2 size={18} className="shrink-0 text-emerald-700" />
           <span>{successMessage}</span>
+        </div>
+      )}
+
+      {actionError && !detailGroup && (
+        <div
+          ref={actionAlert}
+          role="alert"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-700"
+        >
+          <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-600" />
+          <span>{actionError.message}</span>
         </div>
       )}
 
@@ -397,14 +523,14 @@ export default function AccountsPage() {
       )}
 
       {/* Net Worth & Breakdown Summary */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <div className="rounded-2xl border border-blue-500/30 bg-surface p-5 sm:col-span-2 xl:col-span-1">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="rounded-2xl border border-blue-500/30 bg-surface p-5">
           <p className="text-xs font-medium text-blue-700">สินทรัพย์รวมปัจจุบัน</p>
           <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
             {formatCurrency(totalsByType.totalBalance)}
           </h2>
           <p className="mt-2 text-xs text-slate-500">
-            เงินตั้งต้น {formatCurrency(totalsByType.totalInitial)}
+            {accountGroups.length} บัญชี
           </p>
         </div>
 
@@ -450,7 +576,7 @@ export default function AccountsPage() {
           </div>
           <h2 className="text-lg font-bold">ยังไม่ได้กำหนดเงินที่มีอยู่เริ่มต้น</h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500">
-            เริ่มต้นกำหนดว่าคุณมีเงินสด บัญชีธนาคารไหนบ้าง และเงินลงทุนในหุ้นหรือกองทุนอยู่เท่าไหร่ เพื่อติดตามรายรับเข้าและโอนย้ายเงินได้ครบทุกบัญชี
+            เริ่มต้นกำหนดว่าคุณมีเงินสด บัญชีธนาคารหรือวอลเล็ตไหนบ้าง และเงินลงทุนในหุ้นหรือกองทุนอยู่เท่าไหร่ เพื่อติดตามรายรับเข้าและโอนย้ายเงินได้ครบทุกบัญชี
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
@@ -474,8 +600,8 @@ export default function AccountsPage() {
       ) : (
         <div className="space-y-6">
           {ACCOUNT_TYPE_ORDER.map((typeKey) => {
-            const list = accountsWithBalances.filter(
-              (acc) => acc.account_type === typeKey,
+            const list = accountGroups.filter(
+              ({ account }) => account.account_type === typeKey,
             );
             if (list.length === 0) return null;
 
@@ -502,7 +628,7 @@ export default function AccountsPage() {
                   <button
                     type="button"
                     onClick={() => openAddAccount(typeKey)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-surface px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-surface px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900"
                   >
                     <Plus size={14} />
                     <span>เพิ่ม{meta.label}</span>
@@ -510,7 +636,8 @@ export default function AccountsPage() {
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {list.map((acc) => {
+                  {list.map((group) => {
+                    const acc = group.account;
                     const isDeleting = deletingId === acc.id;
 
                     return (
@@ -520,15 +647,22 @@ export default function AccountsPage() {
                       >
                         <div>
                           <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <h3 className="truncate text-base font-bold text-slate-900">
-                                {acc.name}
-                              </h3>
-                              {acc.institution && (
-                                <p className="mt-0.5 truncate text-xs text-blue-600">
-                                  {acc.institution}
-                                </p>
-                              )}
+                            <div className="flex min-w-0 items-center gap-3">
+                              <AccountLogo
+                                account={acc}
+                                className="h-11 w-11 rounded-xl"
+                                iconSize={20}
+                              />
+                              <div className="min-w-0">
+                                <h3 className="truncate text-base font-bold text-slate-900">
+                                  {acc.name}
+                                </h3>
+                                {acc.institution && (
+                                  <p className="mt-0.5 truncate text-xs text-blue-600">
+                                    {acc.institution}
+                                  </p>
+                                )}
+                              </div>
                             </div>
 
                             <div className="flex shrink-0 items-center gap-1">
@@ -536,7 +670,7 @@ export default function AccountsPage() {
                                 type="button"
                                 disabled={isDeleting}
                                 onClick={() => openEditAccount(acc)}
-                                aria-label={`Edit ${acc.name}`}
+                                aria-label={`แก้ไข ${acc.name}`}
                                 className="rounded-lg p-1.5 text-slate-500 transition hover:bg-yellow-500/10 hover:text-yellow-700"
                               >
                                 <Pencil size={15} />
@@ -545,7 +679,7 @@ export default function AccountsPage() {
                                 type="button"
                                 disabled={isDeleting}
                                 onClick={() => void handleDelete(acc)}
-                                aria-label={`Delete ${acc.name}`}
+                                aria-label={`ลบ ${acc.name}`}
                                 className="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-500/10 hover:text-red-600"
                               >
                                 {isDeleting ? (
@@ -559,38 +693,58 @@ export default function AccountsPage() {
 
                           <div className="mt-4">
                             <p className="text-xs text-slate-500">
-                              ยอดคงเหลือปัจจุบัน
+                              {group.pockets.length > 0
+                                ? "ยอดรวมทุก pocket"
+                                : "ยอดคงเหลือปัจจุบัน"}
                             </p>
                             <p
-                              className={`mt-1 text-2xl font-bold tracking-tight ${acc.current_balance < 0
+                              className={`mt-1 text-2xl font-bold tracking-tight ${group.balance < 0
                                   ? "text-red-600"
                                   : "text-slate-900"
                                 }`}
                             >
-                              {formatCurrency(acc.current_balance)}
+                              {formatCurrency(group.balance)}
                             </p>
                           </div>
 
-                          <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
-                            <div>
-                              <p className="text-slate-500">ตั้งต้น</p>
-                              <p className="mt-0.5 truncate font-medium text-slate-700">
-                                {formatCurrency(acc.initial_balance)}
-                              </p>
-                            </div>
+                          <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
                             <div>
                               <p className="text-slate-500">เข้า/รับ</p>
                               <p className="mt-0.5 truncate font-medium text-emerald-700">
-                                +{formatCurrency(acc.total_in)}
+                                +{formatCurrency(group.total_in)}
                               </p>
                             </div>
                             <div>
                               <p className="text-slate-500">ออก/จ่าย</p>
                               <p className="mt-0.5 truncate font-medium text-red-600">
-                                -{formatCurrency(acc.total_out)}
+                                -{formatCurrency(group.total_out)}
                               </p>
                             </div>
                           </div>
+
+                          {(group.pockets.length > 0 || supportsPockets(acc)) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSuccessMessage(null);
+                                setActionError(null);
+                                setDetailId(acc.id);
+                              }}
+                              aria-label={`ดูรายละเอียด pocket ของ ${acc.name}`}
+                              className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm transition hover:border-slate-300 hover:bg-slate-50"
+                            >
+                              <span className="flex items-center gap-2 font-medium text-slate-900">
+                                <Layers size={16} className="text-blue-600" />
+                                {group.pockets.length > 0
+                                  ? `${group.pockets.length} pocket`
+                                  : "ยังไม่มี pocket"}
+                              </span>
+                              <span className="flex items-center gap-0.5 text-xs font-medium text-blue-600">
+                                ดูรายละเอียด
+                                <ChevronRight size={15} />
+                              </span>
+                            </button>
+                          )}
                         </div>
 
                         {/* Quick Transaction Actions */}
@@ -625,6 +779,33 @@ export default function AccountsPage() {
             );
           })}
         </div>
+      )}
+
+      {detailGroup && (
+        <PocketDetailDialog
+          group={detailGroup}
+          deletingId={deletingId}
+          error={actionError?.message ?? (pocketForm ? null : accError)}
+          notice={successMessage}
+          onAdd={() => openPocketForm(detailGroup.account)}
+          onEdit={(pocket) => openPocketForm(detailGroup.account, pocket)}
+          onDelete={(pocket) => void handleDelete(pocket)}
+          onClose={() => {
+            setActionError(null);
+            setDetailId(null);
+          }}
+        />
+      )}
+
+      {pocketForm && (
+        <PocketDialog
+          account={pocketForm.account}
+          pocket={pocketForm.pocket}
+          saving={savingPocket}
+          saveError={accError}
+          onSave={(name, amount) => void handleSavePocket(name, amount)}
+          onClose={() => setPocketForm(null)}
+        />
       )}
 
       {/* Quick Init Wizard Modal */}
@@ -724,26 +905,34 @@ export default function AccountsPage() {
                               ? "ธนาคาร"
                               : row.account_type === "cash"
                                 ? "หมายเหตุ (ถ้ามี)"
+                                : row.account_type === "wallet"
+                                  ? "ผู้ให้บริการ"
                                 : "โบรกเกอร์ / บลจ."}
                           </label>
                           {row.account_type === "bank" ? (
-                            <select
-                              value={row.institution}
-                              onChange={(e) =>
-                                updateInitRow(row.key, {
-                                  institution: e.target.value,
-                                })
-                              }
-                              className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
-                            >
-                              <option value="">เลือกธนาคาร</option>
-                              {POPULAR_BANKS.map((bank) => (
-                                <option key={bank} value={bank}>
-                                  {bank}
-                                </option>
-                              ))}
-                              <option value="อื่นๆ">ธนาคารอื่นๆ</option>
-                            </select>
+                            <div className="flex items-center gap-2">
+                              <InstitutionLogo
+                                institution={row.institution}
+                                className="h-8 w-8 rounded-lg"
+                              />
+                              <select
+                                value={row.institution}
+                                onChange={(e) =>
+                                  updateInitRow(row.key, {
+                                    institution: e.target.value,
+                                  })
+                                }
+                                className="w-full min-w-0 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
+                              >
+                                <option value="">เลือกธนาคาร</option>
+                                {POPULAR_BANKS.map((bank) => (
+                                  <option key={bank} value={bank}>
+                                    {bank}
+                                  </option>
+                                ))}
+                                <option value="อื่นๆ">ธนาคารอื่นๆ</option>
+                              </select>
+                            </div>
                           ) : (
                             <input
                               type="text"
@@ -754,7 +943,9 @@ export default function AccountsPage() {
                                 })
                               }
                               placeholder={
-                                row.account_type === "stock"
+                                row.account_type === "wallet"
+                                  ? "เช่น TrueMoney"
+                                  : row.account_type === "stock"
                                   ? "เช่น InnovestX, Dime"
                                   : row.account_type === "fund"
                                     ? "เช่น K-Asset, SCB"
@@ -842,7 +1033,7 @@ export default function AccountsPage() {
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-surface p-6 text-slate-900 shadow-2xl">
             <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-4">
               <h2 id="account-form-title" className="text-lg font-bold">
-                {editingAccount ? "แก้ไขบัญชี / เงินตั้งต้น" : "เพิ่มบัญชี / สินทรัพย์"}
+                {editingAccount ? "แก้ไขบัญชี" : "เพิ่มบัญชี / สินทรัพย์"}
               </h2>
               <button
                 type="button"
@@ -875,20 +1066,20 @@ export default function AccountsPage() {
                 <label className="mb-2 block text-xs font-medium text-slate-600">
                   ประเภทสินทรัพย์
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {ACCOUNT_TYPE_ORDER.map((typeKey) => {
                     const meta = ACCOUNT_TYPE_META[typeKey];
                     return (
                       <button
                         key={typeKey}
                         type="button"
-                        onClick={() => setFormType(typeKey)}
-                        className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${formType === typeKey
+                        onClick={() => changeFormType(typeKey)}
+                        className={`rounded-xl border px-2 py-2.5 text-xs font-semibold transition ${formType === typeKey
                             ? "border-blue-500 bg-blue-500/15 text-blue-700"
                             : "border-slate-300 text-slate-500 hover:bg-slate-100"
                           }`}
                       >
-                        {meta.label} ({meta.englishLabel})
+                        {meta.label}
                       </button>
                     );
                   })}
@@ -920,23 +1111,31 @@ export default function AccountsPage() {
                 >
                   {formType === "bank"
                     ? "ธนาคาร"
+                    : formType === "wallet"
+                      ? "ผู้ให้บริการ (ไม่บังคับ)"
                     : formType === "stock" || formType === "fund"
                       ? "โบรกเกอร์ / บลจ. (ไม่บังคับ)"
                       : "รายละเอียดเพิ่มเติม (ไม่บังคับ)"}
                 </label>
-                {formType === "bank" && (
+                {INSTITUTION_CHOICES[formType].length > 0 && (
                   <div className="mb-2 flex flex-wrap gap-1.5">
-                    {POPULAR_BANKS.map((bank) => (
+                    {INSTITUTION_CHOICES[formType].map((bank) => (
                       <button
                         key={bank}
                         type="button"
                         onClick={() => setFormInstitution(bank)}
-                        className={`rounded-lg border px-2 py-1 text-[11px] transition ${formInstitution === bank
+                        aria-pressed={formInstitution === bank}
+                        className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs transition ${formInstitution === bank
                             ? "border-blue-500 bg-blue-500/15 text-blue-700"
                             : "border-slate-300 text-slate-500 hover:bg-slate-100"
                           }`}
                       >
-                        {bank.split(" ")[0]}
+                        <InstitutionLogo
+                          institution={bank}
+                          className="h-5 w-5 rounded-md"
+                          fallback={<Landmark size={16} className="shrink-0" />}
+                        />
+                        {bank.match(/\((.+)\)/)?.[1] ?? bank}
                       </button>
                     ))}
                   </div>
@@ -949,6 +1148,8 @@ export default function AccountsPage() {
                   placeholder={
                     formType === "bank"
                       ? "เช่น KBank (กสิกรไทย)"
+                      : formType === "wallet"
+                        ? "เช่น TrueMoney"
                       : formType === "stock"
                         ? "เช่น InnovestX, Dime"
                         : "ไม่บังคับ"
@@ -957,25 +1158,27 @@ export default function AccountsPage() {
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="acc-initial"
-                  className="mb-1.5 block text-xs font-medium text-slate-600"
-                >
-                  ยอดเงินเริ่มต้น (฿)
-                </label>
-                <input
-                  id="acc-initial"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  required
-                  value={formBalance}
-                  onChange={(e) => setFormBalance(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-base font-semibold text-slate-900 outline-none focus:border-blue-500"
-                />
-              </div>
+              {!editingAccount && (
+                <div>
+                  <label
+                    htmlFor="acc-initial"
+                    className="mb-1.5 block text-xs font-medium text-slate-600"
+                  >
+                    ยอดเงินเริ่มต้น (฿)
+                  </label>
+                  <input
+                    id="acc-initial"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={formBalance}
+                    onChange={(e) => setFormBalance(e.target.value)}
+                    placeholder="0.00"
+                    className="w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-base font-semibold text-slate-900 outline-none focus:border-blue-500"
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
                 <button

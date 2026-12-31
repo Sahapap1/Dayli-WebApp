@@ -21,13 +21,18 @@ import AccountSelect from "../components/transactions/AccountSelect";
 import AmountExpressionInput from "../components/transactions/AmountExpressionInput";
 import { useAccounts } from "../hooks/useAccounts";
 import { useTransactions } from "../hooks/useTransactions";
-import { computeAccountsWithBalances } from "../lib/accounts";
+import {
+  computeAccountsWithBalances,
+  getAccountDisplayNames,
+} from "../lib/accounts";
 import { evaluateAmountExpression } from "../lib/amountExpression";
 import { getCategoryIcon } from "../lib/categoryIcons";
 import {
   TRANSACTION_CATEGORIES,
+  TRANSACTION_TYPE_LABELS,
   formatCurrency,
   formatTransactionDate,
+  getCategoryLabel,
 } from "../lib/transactions";
 import type { TransactionRecord, TransactionType } from "../types/transaction";
 
@@ -43,13 +48,10 @@ export default function TransactionsPage() {
     [accounts, transactions],
   );
 
-  const accountNameMap = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const acc of accounts) {
-      map.set(acc.id, acc.name);
-    }
-    return map;
-  }, [accounts]);
+  const accountNameMap = useMemo(
+    () => getAccountDisplayNames(accounts),
+    [accounts],
+  );
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -196,7 +198,8 @@ export default function TransactionsPage() {
       }
       if (!query) return true;
       const desc = (item.description ?? "").toLowerCase();
-      const cat = item.category.toLowerCase();
+      const cat =
+        `${getCategoryLabel(item.category)} ${item.category}`.toLowerCase();
       const fromAcc = (
         item.account_id ? (accountNameMap.get(item.account_id) ?? "") : ""
       ).toLowerCase();
@@ -239,10 +242,10 @@ export default function TransactionsPage() {
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="mb-2 text-sm text-slate-500">Report / Transactions</p>
-          <h1 className="text-2xl font-bold">Transactions</h1>
+          <p className="mb-2 text-sm text-slate-500">รายงาน / รายการทั้งหมด</p>
+          <h1 className="text-2xl font-bold">รายการทั้งหมด</h1>
           <p className="mt-1 text-sm text-slate-500">
-            View, filter, and manage all your recorded transactions and transfers.
+            ดู ค้นหา และจัดการรายรับ รายจ่าย และการโอนเงินทั้งหมด
           </p>
         </div>
 
@@ -251,7 +254,7 @@ export default function TransactionsPage() {
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
         >
           <Plus size={16} />
-          <span>Add Transaction</span>
+          <span>เพิ่มรายการ</span>
         </Link>
       </header>
 
@@ -263,13 +266,13 @@ export default function TransactionsPage() {
               key={tab}
               type="button"
               onClick={() => setTypeFilter(tab)}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold capitalize transition ${
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
                 typeFilter === tab
                   ? "bg-blue-500 text-white"
                   : "text-slate-500 hover:text-slate-900"
               }`}
             >
-              {tab}
+              {tab === "all" ? "ทั้งหมด" : TRANSACTION_TYPE_LABELS[tab]}
             </button>
           ))}
         </div>
@@ -283,7 +286,7 @@ export default function TransactionsPage() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search category, account, description..."
+            placeholder="ค้นหาหมวดหมู่ บัญชี รายละเอียด..."
             className="w-full rounded-xl border border-slate-300 bg-surface py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
           />
         </div>
@@ -292,19 +295,19 @@ export default function TransactionsPage() {
       {/* Filtered Totals */}
       <section className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-surface p-4">
-          <p className="text-xs text-slate-500">Filtered Income</p>
+          <p className="text-xs text-slate-500">รายรับที่แสดง</p>
           <p className="mt-2 text-lg font-bold text-emerald-700">
             +{formatCurrency(filteredTotals.income)}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-surface p-4">
-          <p className="text-xs text-slate-500">Filtered Expenses</p>
+          <p className="text-xs text-slate-500">รายจ่ายที่แสดง</p>
           <p className="mt-2 text-lg font-bold text-red-600">
             -{formatCurrency(filteredTotals.expense)}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-surface p-4">
-          <p className="text-xs text-slate-500">Net Cashflow</p>
+          <p className="text-xs text-slate-500">กระแสเงินสดสุทธิ</p>
           <p className="mt-2 text-lg font-bold text-slate-900">
             {formatCurrency(filteredTotals.net)}
           </p>
@@ -386,7 +389,8 @@ export default function TransactionsPage() {
               const title = isTransfer
                 ? item.description?.trim() ||
                   `${fromName ?? "บัญชีต้นทาง"} → ${toName ?? "บัญชีปลายทาง"}`
-                : item.description?.trim() || item.category;
+                : item.description?.trim() ||
+                  getCategoryLabel(item.category);
 
               const accountLabel = isTransfer
                 ? `${fromName ?? "?"} → ${toName ?? "?"}`
@@ -415,7 +419,7 @@ export default function TransactionsPage() {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{title}</p>
                       <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                        <span>{item.category}</span>
+                        <span>{getCategoryLabel(item.category)}</span>
                         {accountLabel && (
                           <>
                             <span>·</span>
@@ -447,11 +451,7 @@ export default function TransactionsPage() {
                         {formatCurrency(item.amount)}
                       </p>
                       <p className="mt-1 text-xs text-slate-500">
-                        {isTransfer
-                          ? "Transfer"
-                          : isIncome
-                            ? "Income"
-                            : "Expense"}
+                        {TRANSACTION_TYPE_LABELS[item.type]}
                       </p>
                     </div>
 
@@ -459,7 +459,7 @@ export default function TransactionsPage() {
                       type="button"
                       disabled={isDeleting}
                       onClick={() => handleEdit(item.id)}
-                      aria-label={`Edit ${title}`}
+                      aria-label={`แก้ไข ${title}`}
                       className="rounded-lg p-2 text-slate-500 transition hover:bg-yellow-500/10 hover:text-yellow-700 disabled:opacity-50"
                     >
                       <Pencil size={16} />
@@ -469,7 +469,7 @@ export default function TransactionsPage() {
                       type="button"
                       disabled={isDeleting}
                       onClick={() => void handleDelete(item.id)}
-                      aria-label={`Delete ${title}`}
+                      aria-label={`ลบ ${title}`}
                       className="rounded-lg p-2 text-slate-500 transition hover:bg-red-500/10 hover:text-red-600 disabled:opacity-50"
                     >
                       {isDeleting ? (
@@ -537,7 +537,7 @@ export default function TransactionsPage() {
               {/* Type */}
               <div>
                 <label className="mb-2 block text-xs font-medium text-slate-600">
-                  Transaction Type
+                  ประเภทรายการ
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
@@ -550,7 +550,7 @@ export default function TransactionsPage() {
                     }`}
                   >
                     <ArrowDownCircle size={16} />
-                    <span>Income</span>
+                    <span>{TRANSACTION_TYPE_LABELS.income}</span>
                   </button>
 
                   <button
@@ -563,7 +563,7 @@ export default function TransactionsPage() {
                     }`}
                   >
                     <ArrowUpCircle size={16} />
-                    <span>Expense</span>
+                    <span>{TRANSACTION_TYPE_LABELS.expense}</span>
                   </button>
 
                   <button
@@ -576,7 +576,7 @@ export default function TransactionsPage() {
                     }`}
                   >
                     <ArrowLeftRight size={16} />
-                    <span>Transfer</span>
+                    <span>{TRANSACTION_TYPE_LABELS.transfer}</span>
                   </button>
                 </div>
               </div>
@@ -584,25 +584,23 @@ export default function TransactionsPage() {
               {/* Account Selection */}
               {accountsWithBalances.length > 0 &&
                 (editType === "transfer" ? (
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-x-3 gap-y-6 sm:grid-cols-2">
                     <AccountSelect
                       id="edit-from-account"
-                      label="โอนจากบัญชี (From)"
+                      label="โอนจากบัญชี"
                       accounts={accountsWithBalances}
                       value={editAccountId}
                       onChange={setEditAccountId}
                       required
-                      emptyLabel="เลือกบัญชีต้นทาง"
                     />
                     <AccountSelect
                       id="edit-to-account"
-                      label="โอนไปบัญชี (To)"
+                      label="โอนไปที่บัญชี"
                       accounts={accountsWithBalances}
                       value={editToAccountId}
                       onChange={setEditToAccountId}
                       required
                       excludeId={editAccountId}
-                      emptyLabel="เลือกบัญชีปลายทาง"
                     />
                   </div>
                 ) : (
@@ -616,7 +614,6 @@ export default function TransactionsPage() {
                     accounts={accountsWithBalances}
                     value={editAccountId}
                     onChange={setEditAccountId}
-                    emptyLabel="ไม่ระบุบัญชี"
                   />
                 ))}
 
@@ -626,7 +623,7 @@ export default function TransactionsPage() {
                   htmlFor="edit-amount"
                   className="mb-2 block text-xs font-medium text-slate-600"
                 >
-                  Amount
+                  จำนวนเงิน
                 </label>
                 <AmountExpressionInput
                   id="edit-amount"
@@ -644,7 +641,7 @@ export default function TransactionsPage() {
                     className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-600"
                   >
                     <Tag size={14} />
-                    <span>Category</span>
+                    <span>หมวดหมู่</span>
                   </label>
                   <select
                     id="edit-category"
@@ -653,10 +650,10 @@ export default function TransactionsPage() {
                     onChange={(e) => setEditCategory(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500"
                   >
-                    <option value="">Select category</option>
+                    <option value="">เลือกหมวดหมู่</option>
                     {categoryOptions.map((cat) => (
                       <option key={cat} value={cat}>
-                        {cat}
+                        {getCategoryLabel(cat)}
                       </option>
                     ))}
                   </select>
@@ -668,7 +665,7 @@ export default function TransactionsPage() {
                     className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-600"
                   >
                     <CalendarDays size={14} />
-                    <span>Date</span>
+                    <span>วันที่</span>
                   </label>
                   <input
                     id="edit-date"
@@ -688,15 +685,15 @@ export default function TransactionsPage() {
                   className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-600"
                 >
                   <FileText size={14} />
-                  <span>Description</span>
-                  <span className="text-slate-500">(Optional)</span>
+                  <span>รายละเอียด</span>
+                  <span className="text-slate-500">(ไม่บังคับ)</span>
                 </label>
                 <textarea
                   id="edit-description"
                   rows={3}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  placeholder="What was this transaction for?"
+                  placeholder="รายการนี้เกี่ยวกับอะไร?"
                   className="w-full resize-none rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500"
                 />
               </div>

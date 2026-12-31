@@ -1,8 +1,9 @@
 {
   "id": "/",
   "name": "Dayli",
+  "lang": "th",
   "short_name": "Dayli",
-  "description": "Personal finance: accounts, transactions and daily budgets.",
+  "description": "จัดการบัญชี รายรับ รายจ่าย และงบประมาณรายวัน",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

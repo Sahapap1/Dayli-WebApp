@@ -12,6 +12,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
+import { toThaiError } from "../lib/errors";
 
 type AuthMode = "login" | "signup" | "forgot";
 
@@ -32,7 +33,13 @@ function mapAuthError(message: string): string {
   if (lower.includes("rate limit")) {
     return "ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่";
   }
-  return message;
+  if (lower.includes("security purposes")) {
+    return "ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่";
+  }
+  if (lower.includes("email address") && lower.includes("invalid")) {
+    return "รูปแบบอีเมลไม่ถูกต้อง";
+  }
+  return toThaiError(message);
 }
 
 export default function LoginPage() {
@@ -147,8 +154,8 @@ export default function LoginPage() {
             <Wallet size={24} className="text-white" />
           </div>
           <h1 className="text-2xl font-bold tracking-wide text-slate-900">DAYLI</h1>
-          <p className="mt-1 text-xs tracking-[3px] text-blue-600">
-            PERSONAL FINANCE
+          <p className="mt-1 text-sm text-blue-600">
+            การเงินส่วนบุคคล
           </p>
         </div>
 

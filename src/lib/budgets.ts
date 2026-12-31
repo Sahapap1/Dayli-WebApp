@@ -1,3 +1,4 @@
+import { toThaiError } from "./errors";
 import { supabase } from "./supabase";
 import type { DailyBudgetRecord } from "../types/budget";
 
@@ -14,7 +15,7 @@ function mapBudgetError(message: string, code?: string): string {
   if (lower.includes("row-level security")) {
     return "ไม่มีสิทธิ์เข้าถึงข้อมูลแผนงบประมาณ กรุณาตรวจสอบ RLS Policy หรือเข้าสู่ระบบใหม่อีกครั้ง";
   }
-  return message;
+  return toThaiError(message);
 }
 
 export function getMonthRange(year: number, monthIndex: number): {

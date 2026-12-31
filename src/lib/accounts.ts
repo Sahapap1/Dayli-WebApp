@@ -1,5 +1,7 @@
+import { toThaiError } from "./errors";
 import { supabase } from "./supabase";
 import type {
+  AccountGroup,
   AccountRecord,
   AccountType,
   AccountWithBalance,
@@ -11,6 +13,7 @@ import type { TransactionRecord } from "../types/transaction";
 export const ACCOUNT_TYPE_ORDER: AccountType[] = [
   "cash",
   "bank",
+  "wallet",
   "stock",
   "fund",
 ];
@@ -19,32 +22,32 @@ export const ACCOUNT_TYPE_META: Record<
   AccountType,
   {
     label: string;
-    englishLabel: string;
     description: string;
     badgeClass: string;
   }
 > = {
   cash: {
     label: "เงินสด",
-    englishLabel: "Cash",
     description: "เงินสดในกระเป๋าหรือเงินสำรองติดตัว",
     badgeClass: "bg-emerald-500/15 text-emerald-700",
   },
   bank: {
     label: "บัญชีธนาคาร",
-    englishLabel: "Bank",
     description: "บัญชีออมทรัพย์ กระแสรายวัน หรือเงินฝากประจำ",
     badgeClass: "bg-blue-500/15 text-blue-600",
   },
+  wallet: {
+    label: "วอลเล็ต",
+    description: "กระเป๋าเงินอิเล็กทรอนิกส์ เช่น TrueMoney",
+    badgeClass: "bg-orange-500/15 text-orange-700",
+  },
   stock: {
     label: "หุ้น",
-    englishLabel: "Stock",
     description: "พอร์ตลงทุนหุ้นไทย หุ้นต่างประเทศ",
     badgeClass: "bg-purple-500/15 text-purple-700",
   },
   fund: {
     label: "กองทุน",
-    englishLabel: "Fund",
     description: "กองทุนรวม SSF, RMF, ThaiESG",
     badgeClass: "bg-amber-500/15 text-amber-700",
   },
@@ -58,10 +61,26 @@ export const POPULAR_BANKS = [
   "BAY (กรุงศรี)",
   "TTB (ทีทีบี)",
   "GSB (ออมสิน)",
+  "MAKE by KBank",
 ] as const;
+
+/** Quick choices in the account form; other names can still be typed. */
+export const INSTITUTION_CHOICES: Record<AccountType, readonly string[]> = {
+  cash: [],
+  bank: POPULAR_BANKS,
+  wallet: ["TrueMoney (ทรูมันนี่)"],
+  stock: ["Dime"],
+  fund: ["Dime"],
+};
 
 export function mapAccountError(message: string, code?: string): string {
   const lower = message.toLowerCase();
+  if (lower.includes("accounts_parent_fkey")) {
+    return "บัญชีนี้ยังมี pocket อยู่ กรุณาลบ pocket ให้หมดก่อน";
+  }
+  if (lower.includes("parent_id")) {
+    return "ฐานข้อมูลยังไม่รองรับ pocket กรุณารันไฟล์ supabase/account_pockets.sql ใน SQL Editor ก่อนใช้งาน";
+  }
   if (
     code === "42P01" ||
     code === "PGRST205" ||
@@ -70,10 +89,13 @@ export function mapAccountError(message: string, code?: string): string {
   ) {
     return "ยังไม่พบตาราง accounts ใน Supabase กรุณารันไฟล์ supabase/accounts_migration.sql ใน SQL Editor ก่อนใช้งาน";
   }
+  if (lower.includes("accounts_account_type_check")) {
+    return "ฐานข้อมูลยังไม่รองรับบัญชีประเภทวอลเล็ต กรุณารันไฟล์ supabase/wallet_account_type.sql ใน SQL Editor ก่อนใช้งาน";
+  }
   if (lower.includes("row-level security")) {
     return "ไม่มีสิทธิ์เข้าถึงบัญชีนี้ กรุณาตรวจสอบ RLS Policy หรือเข้าสู่ระบบใหม่อีกครั้ง";
   }
-  return message;
+  return toThaiError(message);
 }
 
 export async function fetchAccounts(): Promise<AccountRecord[]> {
@@ -105,6 +127,7 @@ export async function createAccount(
       account_type: input.account_type,
       institution: trimmedInstitution || null,
       initial_balance: input.initial_balance,
+      ...(input.parent_id ? { parent_id: input.parent_id } : {}),
     })
     .select("*")
     .single();
@@ -219,7 +242,27 @@ export function computeAccountsWithBalances(
     }
   }
 
-  return accounts.map((acc) => {
+  const byId = new Map(accounts.map((acc) => [acc.id, acc]));
+  const pocketsByParent = new Map<string, AccountRecord[]>();
+  const topLevel: AccountRecord[] = [];
+  for (const acc of accounts) {
+    if (acc.parent_id && byId.has(acc.parent_id)) {
+      const siblings = pocketsByParent.get(acc.parent_id) ?? [];
+      siblings.push(acc);
+      pocketsByParent.set(acc.parent_id, siblings);
+    } else {
+      topLevel.push(acc);
+    }
+  }
+
+  // Each account is followed by its pockets.
+  const ordered = topLevel.flatMap((acc) => [
+    acc,
+    ...(pocketsByParent.get(acc.id) ?? []),
+  ]);
+
+  return ordered.map((acc) => {
+    const parent = acc.parent_id ? byId.get(acc.parent_id) : undefined;
     const totalIn = Math.round((inTotals.get(acc.id) ?? 0) * 100) / 100;
     const totalOut = Math.round((outTotals.get(acc.id) ?? 0) * 100) / 100;
     const currentBalance =
@@ -227,9 +270,73 @@ export function computeAccountsWithBalances(
 
     return {
       ...acc,
+      // A pocket follows its account if that one's type or bank is edited.
+      account_type: parent?.account_type ?? acc.account_type,
+      institution: parent ? parent.institution : acc.institution,
+      parent_name: parent?.name,
+      pocket_count: pocketsByParent.get(acc.id)?.length ?? 0,
       total_in: totalIn,
       total_out: totalOut,
       current_balance: currentBalance,
     };
   });
+}
+
+function roundMoney(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/** Folds pockets into their account, so each account appears once. */
+export function groupAccountsWithPockets(
+  accounts: AccountWithBalance[],
+  transactions: TransactionRecord[],
+): AccountGroup[] {
+  const groupIdOf = new Map(
+    accounts.map((acc) => [
+      acc.id,
+      acc.parent_name !== undefined && acc.parent_id ? acc.parent_id : acc.id,
+    ]),
+  );
+
+  const internalMoves = new Map<string, number>();
+  for (const tx of transactions) {
+    if (tx.type !== "transfer" || !tx.account_id || !tx.to_account_id) continue;
+    const groupId = groupIdOf.get(tx.account_id);
+    if (groupId && groupId === groupIdOf.get(tx.to_account_id)) {
+      internalMoves.set(groupId, (internalMoves.get(groupId) ?? 0) + tx.amount);
+    }
+  }
+
+  return accounts
+    .filter((acc) => groupIdOf.get(acc.id) === acc.id)
+    .map((account) => {
+      const pockets = accounts.filter(
+        (acc) => acc.id !== account.id && groupIdOf.get(acc.id) === account.id,
+      );
+      const members = [account, ...pockets];
+      const internal = internalMoves.get(account.id) ?? 0;
+      const sum = (pick: (acc: AccountWithBalance) => number) =>
+        members.reduce((total, acc) => total + pick(acc), 0);
+
+      return {
+        account,
+        pockets,
+        balance: roundMoney(sum((acc) => acc.current_balance)),
+        total_in: roundMoney(sum((acc) => acc.total_in) - internal),
+        total_out: roundMoney(sum((acc) => acc.total_out) - internal),
+      };
+    });
+}
+
+/** Names for transaction lists; a pocket reads "account / pocket". */
+export function getAccountDisplayNames(
+  accounts: AccountRecord[],
+): Map<string, string> {
+  const names = new Map(accounts.map((acc) => [acc.id, acc.name]));
+  return new Map(
+    accounts.map((acc) => {
+      const parentName = acc.parent_id ? names.get(acc.parent_id) : undefined;
+      return [acc.id, parentName ? `${parentName} / ${acc.name}` : acc.name];
+    }),
+  );
 }

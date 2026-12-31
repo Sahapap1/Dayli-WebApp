@@ -5,24 +5,27 @@ import {
   ArrowDownCircle,
   ArrowLeftRight,
   ArrowUpCircle,
-  Banknote,
-  Landmark,
   Loader2,
-  PieChart,
   Plus,
   RefreshCw,
-  TrendingUp,
   Wallet,
 } from "lucide-react";
+import { ACCOUNT_ICONS } from "../components/accounts/accountIcons";
 import { useAccounts } from "../hooks/useAccounts";
 import { useTransactions } from "../hooks/useTransactions";
 import {
   ACCOUNT_TYPE_META,
   ACCOUNT_TYPE_ORDER,
   computeAccountsWithBalances,
+  getAccountDisplayNames,
 } from "../lib/accounts";
 import { getCategoryColor, getCategoryIcon } from "../lib/categoryIcons";
-import { formatCurrency, formatTransactionDate } from "../lib/transactions";
+import {
+  TRANSACTION_TYPE_LABELS,
+  formatCurrency,
+  formatTransactionDate,
+  getCategoryLabel,
+} from "../lib/transactions";
 import type { AccountType } from "../types/account";
 
 function getMonthKey(date: Date): string {
@@ -30,13 +33,6 @@ function getMonthKey(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   return `${year}-${month}`;
 }
-
-const ACCOUNT_ICONS = {
-  cash: Banknote,
-  bank: Landmark,
-  stock: TrendingUp,
-  fund: PieChart,
-} as const;
 
 export default function DashboardPage() {
   const { transactions, loading, errorMessage, reload } = useTransactions();
@@ -48,18 +44,16 @@ export default function DashboardPage() {
     [accounts, transactions],
   );
 
-  const accountNameMap = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const acc of accounts) {
-      map.set(acc.id, acc.name);
-    }
-    return map;
-  }, [accounts]);
+  const accountNameMap = useMemo(
+    () => getAccountDisplayNames(accounts),
+    [accounts],
+  );
 
   const accountGroupTotals = useMemo(() => {
     const totals: Record<AccountType, number> = {
       cash: 0,
       bank: 0,
+      wallet: 0,
       stock: 0,
       fund: 0,
     };
@@ -73,7 +67,6 @@ export default function DashboardPage() {
     totalIncome,
     totalExpense,
     totalBalance,
-    totalInitialBalance,
     currentMonthIncome,
     currentMonthExpense,
     currentMonthLabel,
@@ -83,7 +76,7 @@ export default function DashboardPage() {
   } = useMemo(() => {
     const now = referenceDate;
     const currentKey = getMonthKey(now);
-    const currentLabel = now.toLocaleDateString("en-US", {
+    const currentLabel = now.toLocaleDateString("th-TH", {
       month: "long",
       year: "numeric",
     });
@@ -104,7 +97,7 @@ export default function DashboardPage() {
       const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
       monthBuckets.push({
         key: getMonthKey(d),
-        month: d.toLocaleDateString("en-US", { month: "short" }),
+        month: d.toLocaleDateString("th-TH", { month: "short" }),
         income: 0,
         expense: 0,
       });
@@ -159,7 +152,6 @@ export default function DashboardPage() {
     return {
       totalIncome: incomeSum,
       totalExpense: expenseSum,
-      totalInitialBalance: initialSum,
       totalBalance: initialSum + incomeSum - expenseSum,
       currentMonthIncome: monthIncomeSum,
       currentMonthExpense: monthExpenseSum,
@@ -177,26 +169,23 @@ export default function DashboardPage() {
 
   const summaryCards = [
     {
-      title: "Total Balance",
+      title: "ยอดเงินรวม",
       amount: formatCurrency(totalBalance),
-      subtitle:
-        accounts.length > 0
-          ? `รวมเงินตั้งต้น ${formatCurrency(totalInitialBalance)}`
-          : `${transactions.length} recorded transactions`,
+      subtitle: `บันทึกแล้ว ${transactions.length} รายการ`,
       icon: Wallet,
       color: "blue" as const,
     },
     {
-      title: "Total Income",
+      title: "รายรับรวม",
       amount: formatCurrency(totalIncome),
-      subtitle: `${formatCurrency(currentMonthIncome)} this month`,
+      subtitle: `เดือนนี้ ${formatCurrency(currentMonthIncome)}`,
       icon: ArrowDownCircle,
       color: "emerald" as const,
     },
     {
-      title: "Total Expenses",
+      title: "รายจ่ายรวม",
       amount: formatCurrency(totalExpense),
-      subtitle: `${formatCurrency(currentMonthExpense)} this month`,
+      subtitle: `เดือนนี้ ${formatCurrency(currentMonthExpense)}`,
       icon: ArrowUpCircle,
       color: "red" as const,
     },
@@ -207,10 +196,10 @@ export default function DashboardPage() {
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="mb-2 text-sm text-slate-500">Overview / Dashboard</p>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
+          <p className="mb-2 text-sm text-slate-500">หน้าหลัก / ภาพรวม</p>
+          <h1 className="text-2xl font-bold">ภาพรวม</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Here's your financial overview.
+            สรุปการเงินทั้งหมดของคุณ
           </p>
         </div>
 
@@ -224,7 +213,7 @@ export default function DashboardPage() {
             className="flex items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
           >
             <Plus size={16} />
-            <span>Add Transaction</span>
+            <span>เพิ่มรายการ</span>
           </Link>
         </div>
       </header>
@@ -300,7 +289,7 @@ export default function DashboardPage() {
               <div>
                 <h2 className="font-semibold">กระเป๋าเงิน & สินทรัพย์ที่มีอยู่</h2>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  แยกตามเงินสด บัญชีธนาคาร หุ้น และกองทุน
+                  แยกตามเงินสด บัญชีธนาคาร วอลเล็ต หุ้น และกองทุน
                 </p>
               </div>
               <Link
@@ -314,7 +303,7 @@ export default function DashboardPage() {
             {accounts.length === 0 ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-500">
                 <span>
-                  ยังไม่ได้กำหนดเงินสด บัญชีธนาคาร หุ้น หรือกองทุนเริ่มต้น
+                  ยังไม่ได้กำหนดเงินสด บัญชีธนาคาร วอลเล็ต หุ้น หรือกองทุนเริ่มต้น
                 </span>
                 <Link
                   to="/accounts"
@@ -324,12 +313,12 @@ export default function DashboardPage() {
                 </Link>
               </div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
                 {ACCOUNT_TYPE_ORDER.map((typeKey) => {
                   const meta = ACCOUNT_TYPE_META[typeKey];
                   const Icon = ACCOUNT_ICONS[typeKey];
                   const count = accountsWithBalances.filter(
-                    (a) => a.account_type === typeKey,
+                    (a) => a.account_type === typeKey && !a.parent_name,
                   ).length;
 
                   return (
@@ -367,20 +356,20 @@ export default function DashboardPage() {
             <div className="rounded-2xl border border-slate-200 bg-surface p-5 xl:col-span-2">
               <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-semibold">Income & Expenses</h2>
+                  <h2 className="font-semibold">รายรับและรายจ่าย</h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    Last 6 months financial overview
+                    ย้อนหลัง 6 เดือน
                   </p>
                 </div>
 
                 <div className="flex gap-4 text-xs">
                   <span className="flex items-center gap-2 text-slate-500">
                     <span className="h-2 w-2 rounded-full bg-blue-500" />
-                    Income
+                    {TRANSACTION_TYPE_LABELS.income}
                   </span>
                   <span className="flex items-center gap-2 text-slate-500">
                     <span className="h-2 w-2 rounded-full bg-red-500" />
-                    Expense
+                    {TRANSACTION_TYPE_LABELS.expense}
                   </span>
                 </div>
               </div>
@@ -409,13 +398,13 @@ export default function DashboardPage() {
                     >
                       <div className="flex h-full w-full items-end justify-center gap-1">
                         <div
-                          title={`Income: ${formatCurrency(item.income)}`}
+                          title={`รายรับ: ${formatCurrency(item.income)}`}
                           className="w-3 rounded-t-md bg-blue-500 transition hover:bg-blue-400 sm:w-5"
                           style={{ height: `${incomeHeight}%` }}
                         />
 
                         <div
-                          title={`Expense: ${formatCurrency(item.expense)}`}
+                          title={`รายจ่าย: ${formatCurrency(item.expense)}`}
                           className="w-3 rounded-t-md bg-red-500 transition hover:bg-red-400 sm:w-5"
                           style={{ height: `${expenseHeight}%` }}
                         />
@@ -433,14 +422,14 @@ export default function DashboardPage() {
             {/* Expense Categories */}
             <div className="rounded-2xl border border-slate-200 bg-surface p-5">
               <div className="mb-6">
-                <h2 className="font-semibold">Expenses by Category</h2>
+                <h2 className="font-semibold">รายจ่ายตามหมวดหมู่</h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Where your money goes
+                  เงินของคุณใช้ไปกับอะไรบ้าง
                 </p>
               </div>
 
               <div className="mb-6">
-                <p className="text-sm text-slate-500">Total Expenses</p>
+                <p className="text-sm text-slate-500">รายจ่ายรวม</p>
                 <h3 className="mt-1 text-2xl font-bold">
                   {formatCurrency(totalExpense)}
                 </h3>
@@ -475,7 +464,9 @@ export default function DashboardPage() {
                             <Icon size={17} className="text-slate-600" />
                           </div>
                           <div>
-                            <p className="text-sm">{item.name}</p>
+                            <p className="text-sm">
+                              {getCategoryLabel(item.name)}
+                            </p>
                             <p className="text-xs text-slate-500">
                               {item.percent}%
                             </p>
@@ -497,9 +488,9 @@ export default function DashboardPage() {
           <section className="rounded-2xl border border-slate-200 bg-surface">
             <div className="flex items-center justify-between border-b border-slate-200 p-5">
               <div>
-                <h2 className="font-semibold">Recent Transactions</h2>
+                <h2 className="font-semibold">รายการล่าสุด</h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Your latest financial activities
+                  ความเคลื่อนไหวทางการเงินล่าสุดของคุณ
                 </p>
               </div>
 
@@ -507,7 +498,7 @@ export default function DashboardPage() {
                 to="/transactions"
                 className="text-sm font-medium text-blue-600 transition hover:text-blue-800"
               >
-                View All
+                ดูทั้งหมด
               </Link>
             </div>
 
@@ -541,7 +532,8 @@ export default function DashboardPage() {
                   const title = isTransfer
                     ? item.description?.trim() ||
                       `${fromName ?? "บัญชีต้นทาง"} → ${toName ?? "บัญชีปลายทาง"}`
-                    : item.description?.trim() || item.category;
+                    : item.description?.trim() ||
+                      getCategoryLabel(item.category);
 
                   const accountLabel = isTransfer
                     ? `${fromName ?? "?"} → ${toName ?? "?"}`
@@ -570,7 +562,7 @@ export default function DashboardPage() {
                             {title}
                           </p>
                           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                            <span>{item.category}</span>
+                            <span>{getCategoryLabel(item.category)}</span>
                             {accountLabel && (
                               <>
                                 <span>·</span>
@@ -601,11 +593,7 @@ export default function DashboardPage() {
                           {formatCurrency(item.amount)}
                         </p>
                         <p className="mt-1 text-xs text-slate-500">
-                          {isTransfer
-                            ? "Transfer"
-                            : isIncome
-                              ? "Income"
-                              : "Expense"}
+                          {TRANSACTION_TYPE_LABELS[item.type]}
                         </p>
                       </div>
                     </div>
