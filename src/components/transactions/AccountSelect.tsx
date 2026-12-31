@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { CircleSlash } from "lucide-react";
 import { ACCOUNT_TYPE_META } from "../../lib/accounts";
 import { formatCurrency } from "../../lib/transactions";
 import type { AccountWithBalance } from "../../types/account";
@@ -12,7 +11,6 @@ interface AccountSelectProps {
   accounts: AccountWithBalance[];
   value: string;
   onChange: (value: string) => void;
-  /** When false, a "no account" card is offered as well. */
   required?: boolean;
   excludeId?: string;
 }
@@ -91,23 +89,6 @@ export default function AccountSelect({
         data-swipe-ignore
         className="-m-1 grid snap-x scroll-px-1 auto-cols-[max(8.25rem,calc((100%-1.5rem)/4))] grid-flow-col grid-rows-2 gap-2 overflow-x-auto overscroll-x-contain p-1 pb-3 [scrollbar-width:thin]"
       >
-        {!required && (
-          <label className={CARD_CLASS}>
-            <input
-              type="radio"
-              name={id}
-              value=""
-              checked={value === ""}
-              onChange={() => onChange("")}
-              className="sr-only"
-            />
-            <span className="flex flex-1 items-center gap-2 text-sm font-medium text-slate-500">
-              <CircleSlash size={18} className="shrink-0" />
-              ไม่ระบุบัญชี
-            </span>
-          </label>
-        )}
-
         {options.map(({ account: acc, balance, choices }) => (
           <label key={acc.id} className={CARD_CLASS}>
             <input

@@ -320,6 +320,7 @@ export default function AddTransactionPage() {
               accounts={accountsWithBalances}
               value={accountId}
               onChange={setAccountId}
+              required
             />
           )}
         </div>

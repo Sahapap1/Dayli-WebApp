@@ -15,7 +15,6 @@ import {
   ChevronRight,
   Landmark,
   Loader2,
-  Layers,
   Pencil,
   Plus,
   RefreshCw,
@@ -26,8 +25,6 @@ import {
 import AccountLogo from "../components/accounts/AccountLogo";
 import { ACCOUNT_ICONS } from "../components/accounts/accountIcons";
 import InstitutionLogo from "../components/accounts/InstitutionLogo";
-import PocketDialog from "../components/accounts/PocketDialog";
-import PocketDetailDialog from "../components/accounts/PocketDetailDialog";
 import { useAccounts } from "../hooks/useAccounts";
 import { useTransactions } from "../hooks/useTransactions";
 import {
@@ -39,11 +36,7 @@ import {
   groupAccountsWithPockets,
 } from "../lib/accounts";
 import { supportsPockets } from "../lib/institutions";
-import {
-  createTransaction,
-  formatCurrency,
-  getTodayDateString,
-} from "../lib/transactions";
+import { formatCurrency } from "../lib/transactions";
 import type {
   AccountType,
   AccountWithBalance,
@@ -140,14 +133,6 @@ export default function AccountsPage() {
     if (actionError) actionAlert.current?.scrollIntoView({ block: "center" });
   }, [actionError]);
 
-  const [pocketForm, setPocketForm] = useState<{
-    account: AccountWithBalance;
-    pocket?: AccountWithBalance;
-  } | null>(null);
-  /** The account whose pockets are open. */
-  const [detailId, setDetailId] = useState<string | null>(null);
-  const [savingPocket, setSavingPocket] = useState(false);
-
   const accountsWithBalances = useMemo(
     () => computeAccountsWithBalances(accounts, transactions),
     [accounts, transactions],
@@ -156,10 +141,6 @@ export default function AccountsPage() {
   const accountGroups = useMemo(
     () => groupAccountsWithPockets(accountsWithBalances, transactions),
     [accountsWithBalances, transactions],
-  );
-
-  const detailGroup = accountGroups.find(
-    ({ account }) => account.id === detailId,
   );
 
   const totalsByType = useMemo(() => {
@@ -369,82 +350,12 @@ export default function AccountsPage() {
       });
       return;
     }
-    // Deleting a pocket that holds money would drop it from the total.
-    if (acc.parent_name && acc.current_balance !== 0) {
-      setActionError({
-        message: `pocket "${acc.name}" ยังมียอด ${formatCurrency(acc.current_balance)} กรุณาโอนให้เหลือ 0 ก่อนลบ`,
-      });
-      return;
-    }
-
     setDeletingId(acc.id);
     const ok = await remove(acc.id);
     setDeletingId(null);
     if (ok) {
-      setSuccessMessage(
-        `ลบ${acc.parent_name ? " pocket " : "บัญชี "}"${acc.name}" แล้ว`,
-      );
+      setSuccessMessage(`ลบบัญชี "${acc.name}" แล้ว`);
     }
-  }
-
-  function openPocketForm(
-    account: AccountWithBalance,
-    pocket?: AccountWithBalance,
-  ) {
-    setSuccessMessage(null);
-    setActionError(null);
-    setPocketForm({ account, pocket });
-  }
-
-  async function handleSavePocket(name: string, amount: number) {
-    if (!pocketForm) return;
-    const { account, pocket } = pocketForm;
-    setActionError(null);
-    setSavingPocket(true);
-
-    const saved = pocket
-      ? await update(pocket.id, { name })
-      : await create({
-          name,
-          account_type: account.account_type,
-          institution: account.institution ?? undefined,
-          initial_balance: 0,
-          parent_id: account.id,
-        });
-    if (!saved) {
-      setSavingPocket(false);
-      return;
-    }
-
-    if (!pocket && amount > 0) {
-      try {
-        await createTransaction({
-          type: "transfer",
-          amount,
-          category: "Internal Transfer",
-          transaction_date: getTodayDateString(),
-          description: "",
-          account_id: account.id,
-          to_account_id: saved.id,
-        });
-        await reloadTransactions();
-      } catch (err) {
-        setActionError({
-          message: `เพิ่ม pocket "${name}" แล้ว แต่ยังไม่ได้แบ่งเงินเข้า: ${
-            err instanceof Error ? err.message : "กรุณาลองโอนอีกครั้ง"
-          }`,
-        });
-        setSavingPocket(false);
-        setPocketForm(null);
-        return;
-      }
-    }
-
-    setSavingPocket(false);
-    setPocketForm(null);
-    setSuccessMessage(
-      pocket ? `แก้ไข pocket "${name}" แล้ว` : `เพิ่ม pocket "${name}" แล้ว`,
-    );
   }
 
   async function handleRetry() {
@@ -491,7 +402,7 @@ export default function AccountsPage() {
         </div>
       )}
 
-      {actionError && !detailGroup && (
+      {actionError && (
         <div
           ref={actionAlert}
           role="alert"
@@ -639,11 +550,17 @@ export default function AccountsPage() {
                   {list.map((group) => {
                     const acc = group.account;
                     const isDeleting = deletingId === acc.id;
+                    const hasPocketPage =
+                      group.pockets.length > 0 || supportsPockets(acc);
 
                     return (
                       <div
                         key={acc.id}
-                        className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-surface p-5"
+                        className={`relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-surface p-5 ${
+                          hasPocketPage
+                            ? "transition hover:border-blue-500/50 hover:shadow-md"
+                            : ""
+                        }`}
                       >
                         <div>
                           <div className="flex items-start justify-between gap-3">
@@ -655,7 +572,23 @@ export default function AccountsPage() {
                               />
                               <div className="min-w-0">
                                 <h3 className="truncate text-base font-bold text-slate-900">
-                                  {acc.name}
+                                  {hasPocketPage ? (
+                                    // Stretched over the whole card; the
+                                    // card's other buttons sit above it.
+                                    <Link
+                                      to={`/accounts/${acc.id}`}
+                                      className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-blue-500"
+                                    >
+                                      {acc.name}
+                                      <ChevronRight
+                                        size={16}
+                                        aria-hidden
+                                        className="ml-0.5 inline align-[-3px] text-slate-400"
+                                      />
+                                    </Link>
+                                  ) : (
+                                    acc.name
+                                  )}
                                 </h3>
                                 {acc.institution && (
                                   <p className="mt-0.5 truncate text-xs text-blue-600">
@@ -665,7 +598,7 @@ export default function AccountsPage() {
                               </div>
                             </div>
 
-                            <div className="flex shrink-0 items-center gap-1">
+                            <div className="relative z-10 flex shrink-0 items-center gap-1">
                               <button
                                 type="button"
                                 disabled={isDeleting}
@@ -722,33 +655,10 @@ export default function AccountsPage() {
                             </div>
                           </div>
 
-                          {(group.pockets.length > 0 || supportsPockets(acc)) && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSuccessMessage(null);
-                                setActionError(null);
-                                setDetailId(acc.id);
-                              }}
-                              aria-label={`ดูรายละเอียด pocket ของ ${acc.name}`}
-                              className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm transition hover:border-slate-300 hover:bg-slate-50"
-                            >
-                              <span className="flex items-center gap-2 font-medium text-slate-900">
-                                <Layers size={16} className="text-blue-600" />
-                                {group.pockets.length > 0
-                                  ? `${group.pockets.length} pocket`
-                                  : "ยังไม่มี pocket"}
-                              </span>
-                              <span className="flex items-center gap-0.5 text-xs font-medium text-blue-600">
-                                ดูรายละเอียด
-                                <ChevronRight size={15} />
-                              </span>
-                            </button>
-                          )}
                         </div>
 
                         {/* Quick Transaction Actions */}
-                        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-200 pt-3">
+                        <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 border-t border-slate-200 pt-3">
                           <Link
                             to={`/add-transaction?type=income&account=${acc.id}`}
                             className="flex items-center justify-center gap-1 rounded-lg bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/20"
@@ -779,33 +689,6 @@ export default function AccountsPage() {
             );
           })}
         </div>
-      )}
-
-      {detailGroup && (
-        <PocketDetailDialog
-          group={detailGroup}
-          deletingId={deletingId}
-          error={actionError?.message ?? (pocketForm ? null : accError)}
-          notice={successMessage}
-          onAdd={() => openPocketForm(detailGroup.account)}
-          onEdit={(pocket) => openPocketForm(detailGroup.account, pocket)}
-          onDelete={(pocket) => void handleDelete(pocket)}
-          onClose={() => {
-            setActionError(null);
-            setDetailId(null);
-          }}
-        />
-      )}
-
-      {pocketForm && (
-        <PocketDialog
-          account={pocketForm.account}
-          pocket={pocketForm.pocket}
-          saving={savingPocket}
-          saveError={accError}
-          onSave={(name, amount) => void handleSavePocket(name, amount)}
-          onClose={() => setPocketForm(null)}
-        />
       )}
 
       {/* Quick Init Wizard Modal */}

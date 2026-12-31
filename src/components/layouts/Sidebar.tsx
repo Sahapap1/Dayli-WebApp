@@ -66,7 +66,10 @@ export default function Sidebar() {
 
   function renderItem(item: NavItem) {
     const Icon = item.icon;
-    const selected = item.path ? location.pathname === item.path : false;
+    const selected = item.path
+      ? location.pathname === item.path ||
+        location.pathname.startsWith(`${item.path}/`)
+      : false;
 
     const className = `
       flex w-full items-center justify-center rounded-lg
